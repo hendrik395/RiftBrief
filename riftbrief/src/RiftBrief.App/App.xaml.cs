@@ -1,0 +1,171 @@
+using System.Net.Http;
+using System.Windows;
+using System.Windows.Threading;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using RiftBrief.App.Services;
+using RiftBrief.App.ViewModels;
+using RiftBrief.Core.Ai;
+using RiftBrief.Core.Config;
+using RiftBrief.Core.DataDragon;
+using RiftBrief.Core.Engine;
+using RiftBrief.Core.Lcu;
+using RiftBrief.Core.Mocks;
+
+namespace RiftBrief.App;
+
+public partial class App : System.Windows.Application
+{
+    private ServiceProvider? _serviceProvider;
+    private ILogger<App>? _logger;
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        RegisterGlobalExceptionHandlers();
+
+        var services = new ServiceCollection();
+        ConfigureServices(services);
+        _serviceProvider = services.BuildServiceProvider();
+        _logger = _serviceProvider.GetRequiredService<ILogger<App>>();
+
+        var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+        var viewModel = _serviceProvider.GetRequiredService<MainViewModel>();
+        var trayService = _serviceProvider.GetRequiredService<TrayIconService>();
+
+        trayService.ShowWindowRequested += () => Dispatcher.Invoke(mainWindow.ShowFromTray);
+        trayService.TestMockRequested += idx => Dispatcher.Invoke(() => _ = viewModel.RunMockAsync(idx));
+        trayService.ReloadPatchRequested += () => Dispatcher.Invoke(() => _ = viewModel.ReloadPatchCacheAsync());
+        trayService.ExitRequested += () => Dispatcher.Invoke(() => ExitGracefully(mainWindow));
+        trayService.Initialize();
+
+        MainWindow = mainWindow;
+        mainWindow.ShowWithoutStealingFocus();
+
+        var mockIndex = ParseMockArg(e.Args);
+        try
+        {
+            await viewModel.StartAsync(mockIndex);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error during RiftBrief startup.");
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _serviceProvider?.Dispose();
+        base.OnExit(e);
+    }
+
+    private void ExitGracefully(MainWindow mainWindow)
+    {
+        mainWindow.AllowClose = true;
+        mainWindow.Close();
+        Shutdown();
+    }
+
+    private static void ConfigureServices(IServiceCollection services)
+    {
+        services.AddLogging(builder =>
+        {
+            builder.AddDebug();
+            builder.SetMinimumLevel(LogLevel.Information);
+        });
+
+        services.AddSingleton(_ => new ConfigLoader());
+        services.AddSingleton(sp => sp.GetRequiredService<ConfigLoader>().LoadAppSettings());
+        services.AddSingleton(sp => sp.GetRequiredService<AppSettings>().Features);
+
+        services.AddSingleton<IDataDragonService>(sp =>
+        {
+            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+            return new DataDragonSyncService(http, sp.GetRequiredService<ILogger<DataDragonSyncService>>());
+        });
+
+        services.AddSingleton<IMetaRuneService>(sp =>
+        {
+            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+            return new MetaRuneSyncService(
+                http,
+                sp.GetRequiredService<IDataDragonService>(),
+                sp.GetRequiredService<ILogger<MetaRuneSyncService>>());
+        });
+
+        services.AddSingleton<ILcuConnectionProvider, LcuLockfileProvider>();
+        services.AddSingleton<ILcuLoadoutProvider, LcuLoadoutProvider>();
+        services.AddSingleton<ChampSelectStateMachine>();
+        services.AddSingleton<LcuWebSocketWatcher>();
+        services.AddSingleton<LiveClientGameWatcher>();
+        services.AddSingleton<DraftContextBuilder>();
+        services.AddSingleton<MockDraftLoader>();
+        services.AddSingleton<ILiveGameVerifier, NoOpLiveGameVerifier>();
+
+        services.AddSingleton<IBriefingCoachClient>(sp =>
+        {
+            var http = new HttpClient();
+            return new GeminiCoachClient(
+                http,
+                sp.GetRequiredService<ConfigLoader>(),
+                sp.GetRequiredService<ILogger<GeminiCoachClient>>());
+        });
+
+        services.AddSingleton<WindowStateService>();
+        services.AddSingleton<TrayIconService>();
+        services.AddSingleton<MainViewModel>();
+        services.AddSingleton<MainWindow>();
+    }
+
+    private static int? ParseMockArg(string[] args)
+    {
+        for (var i = 0; i < args.Length; i++)
+        {
+            var arg = args[i];
+            if (string.Equals(arg, "--mock", StringComparison.OrdinalIgnoreCase))
+            {
+                if (i + 1 < args.Length && int.TryParse(args[i + 1], out var nextIndex))
+                {
+                    return Math.Max(1, nextIndex);
+                }
+
+                return 1;
+            }
+
+            if (arg.StartsWith("--mock=", StringComparison.OrdinalIgnoreCase) &&
+                int.TryParse(arg[7..], out var eqIndex))
+            {
+                return Math.Max(1, eqIndex);
+            }
+        }
+
+        return null;
+    }
+
+    private void RegisterGlobalExceptionHandlers()
+    {
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        _logger?.LogError(e.Exception, "Unhandled UI exception.");
+        e.Handled = true;
+    }
+
+    private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        if (e.ExceptionObject is Exception ex)
+        {
+            _logger?.LogCritical(ex, "Unhandled AppDomain exception.");
+        }
+    }
+
+    private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        _logger?.LogWarning(e.Exception, "Unobserved task exception.");
+        e.SetObserved();
+    }
+}

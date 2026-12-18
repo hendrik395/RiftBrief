@@ -1,0 +1,15 @@
+# RiftBrief — Pre-Game Jungle Coach
+Leichtgewichtige `.NET 10` WPF-App für den Zweitmonitor (100 % Read-Only LCU API).
+
+## 1. Gemini API-Key setzen
+`[Environment]::SetEnvironmentVariable("RIFTBRIEF_GEMINI_API_KEY", "DEIN_API_KEY", "User")`
+Alternativ in `config/appsettings.local.json` hinterlegen (ohne Key läuft der Offline-Fallback).
+
+## 2. Starten & Mock-Test
+- Normalbetrieb (Standby für `LeagueClientUx.exe`): `RiftBrief.App.exe`
+- Mock-Draft testen (1–3): `RiftBrief.App.exe --mock` (oder `--mock 2` / UI-Button `Mock testen`)
+
+## 3. Konfigurationsdateien in `config/`
+- `champion_pool.json` — Aktiver Champion-Pool & Stance-/Build-Profile (Start: Volibear).
+- `patch_delta.md` — Aktuelle Patch-Notizen (max. 25 Zeilen / 1.500 Zeichen).
+- `matchup_memory.json` — Persönliche 1-Satz-Lektionen pro Gegner-Champion.
