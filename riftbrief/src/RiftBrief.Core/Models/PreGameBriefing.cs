@@ -16,76 +16,16 @@ public sealed class PreGameBriefing
     [JsonPropertyName("jungle_matchup")]
     public JungleMatchupSection JungleMatchup { get; set; } = new();
 
-    [JsonPropertyName("champion_stance")]
-    public ChampionStanceSection ChampionStance { get; set; } = new();
-
     [JsonPropertyName("red_flag")]
     public string RedFlag { get; set; } = string.Empty;
 
-    /// <summary>Nur bei Off-Role (z. B. Support statt Jungle) befüllt: Lane-spezifisches Briefing.</summary>
-    [JsonPropertyName("lane_focus")]
-    public LaneFocusSection LaneFocus { get; set; } = new();
-
-    /// <summary>True, wenn das Briefing für eine Off-Role (nicht die Main-Rolle) erstellt wurde.</summary>
+    /// <summary>True, wenn der Spieler nicht auf seiner Main-Rolle spielt (stiller Hinweis).</summary>
     [JsonIgnore]
     public bool IsOffRole { get; set; }
 
     /// <summary>Gespielte Rolle in diesem Match (TOP / JUNGLE / MID / BOT / SUPPORT).</summary>
     [JsonIgnore]
     public string MyRole { get; set; } = "JUNGLE";
-
-    [JsonIgnore]
-    public string MyRoleLabel => MyRole.Trim().ToUpperInvariant() switch
-    {
-        "TOP" => "TOPLANE",
-        "JUNGLE" => "JUNGLE",
-        "MID" => "MIDLANE",
-        "BOT" => "BOT / ADC",
-        "SUPPORT" => "SUPPORT",
-        _ => MyRole
-    };
-}
-
-public sealed class LaneFocusSection
-{
-    [JsonPropertyName("lane_verdict")]
-    public string LaneVerdict { get; set; } = "SKILL-MATCHUP";
-
-    [JsonPropertyName("gank_danger")]
-    public string GankDanger { get; set; } = "GANK-GEFAHR MITTEL";
-
-    [JsonPropertyName("early_plan")]
-    public string EarlyPlan { get; set; } = string.Empty;
-
-    [JsonPropertyName("trading_pattern")]
-    public string TradingPattern { get; set; } = string.Empty;
-
-    [JsonPropertyName("enemy_threat")]
-    public string EnemyThreat { get; set; } = string.Empty;
-
-    [JsonPropertyName("jungle_note")]
-    public string JungleNote { get; set; } = string.Empty;
-
-    [JsonPropertyName("teamplay_note")]
-    public string TeamplayNote { get; set; } = string.Empty;
-
-    [JsonPropertyName("watch_points")]
-    public List<string> WatchPoints { get; set; } = [];
-
-    [JsonIgnore]
-    public List<string> AllyIcons { get; set; } = [];
-
-    [JsonIgnore]
-    public List<string> EnemyIcons { get; set; } = [];
-
-    [JsonIgnore]
-    public string MatchupChampionsLabel { get; set; } = string.Empty;
-
-    [JsonIgnore]
-    public string EnemyJungler { get; set; } = string.Empty;
-
-    [JsonIgnore]
-    public string EnemyJunglerIcon { get; set; } = string.Empty;
 }
 
 public sealed class GameClockSection
@@ -203,36 +143,6 @@ public sealed class JungleMatchupSection
 
     [JsonIgnore]
     public string EnemyJunglerIcon { get; set; } = string.Empty;
-}
-
-public sealed class ChampionStanceSection
-{
-    [JsonPropertyName("stance_badge")]
-    public string StanceBadge { get; set; } = "AUSGEWOGEN";
-
-    [JsonPropertyName("recommended_build_name")]
-    public string RecommendedBuildName { get; set; } = string.Empty;
-
-    [JsonPropertyName("recommended_rune_page")]
-    public string RecommendedRunePage { get; set; } = string.Empty;
-
-    [JsonPropertyName("alternative_build")]
-    public string AlternativeBuild { get; set; } = string.Empty;
-
-    [JsonPropertyName("runes_and_build_hint")]
-    public string RunesAndBuildHint { get; set; } = string.Empty;
-
-    [JsonPropertyName("key_item_flags")]
-    public List<string> KeyItemFlags { get; set; } = [];
-
-    [JsonPropertyName("power_spike_window")]
-    public string PowerSpikeWindow { get; set; } = string.Empty;
-
-    [JsonPropertyName("weak_until_note")]
-    public string WeakUntilNote { get; set; } = string.Empty;
-
-    [JsonPropertyName("key_components")]
-    public List<string> KeyComponents { get; set; } = [];
 }
 
 public sealed class BriefingResult

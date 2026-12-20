@@ -76,7 +76,6 @@ public partial class App : System.Windows.Application
 
         services.AddSingleton(_ => new ConfigLoader());
         services.AddSingleton(sp => sp.GetRequiredService<ConfigLoader>().LoadAppSettings());
-        services.AddSingleton(sp => sp.GetRequiredService<AppSettings>().Features);
 
         services.AddSingleton<IDataDragonService>(sp =>
         {
@@ -84,23 +83,15 @@ public partial class App : System.Windows.Application
             return new DataDragonSyncService(http, sp.GetRequiredService<ILogger<DataDragonSyncService>>());
         });
 
-        services.AddSingleton<IMetaRuneService>(sp =>
-        {
-            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
-            return new MetaRuneSyncService(
-                http,
-                sp.GetRequiredService<IDataDragonService>(),
-                sp.GetRequiredService<ILogger<MetaRuneSyncService>>());
-        });
-
         services.AddSingleton<ILcuConnectionProvider, LcuLockfileProvider>();
-        services.AddSingleton<ILcuLoadoutProvider, LcuLoadoutProvider>();
+        services.AddSingleton<ILcuRankProvider, LcuRankProvider>();
+        services.AddSingleton<ILcuGameflowProvider, LcuGameflowProvider>();
         services.AddSingleton<ChampSelectStateMachine>();
+        services.AddSingleton<MatchSessionCoordinator>();
         services.AddSingleton<LcuWebSocketWatcher>();
         services.AddSingleton<LiveClientGameWatcher>();
         services.AddSingleton<DraftContextBuilder>();
         services.AddSingleton<MockDraftLoader>();
-        services.AddSingleton<ILiveGameVerifier, NoOpLiveGameVerifier>();
 
         services.AddSingleton<IBriefingCoachClient>(sp =>
         {

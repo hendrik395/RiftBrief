@@ -4,3 +4,4 @@
 *.user
 **/appsettings.local.json
 **/cache/
+lcu_captures/

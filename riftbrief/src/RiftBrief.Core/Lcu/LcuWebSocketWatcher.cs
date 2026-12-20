@@ -18,9 +18,10 @@ public enum LcuConnectionStatus
     Error
 }
 
-public sealed class LcuWebSocketWatcher
+public sealed class LcuWebSocketWatcher : IDisposable
 {
     private const string ChampSelectEventTopic = "OnJsonApiEvent_lol-champ-select_v1_session";
+    private const string GameflowPhaseEventTopic = "OnJsonApiEvent_lol-gameflow_v1_gameflow-phase";
     private static readonly TimeSpan ReconnectPollInterval = TimeSpan.FromSeconds(5);
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -29,19 +30,35 @@ public sealed class LcuWebSocketWatcher
     };
 
     private readonly ILcuConnectionProvider _connectionProvider;
-    private readonly ChampSelectStateMachine _stateMachine;
+    private readonly MatchSessionCoordinator _coordinator;
     private readonly ILogger<LcuWebSocketWatcher> _logger;
+    private readonly HttpClient _httpClient;
+    private readonly bool _ownsHttpClient;
 
     public event Action<LcuConnectionStatus>? OnConnectionStatusChanged;
 
     public LcuWebSocketWatcher(
         ILcuConnectionProvider connectionProvider,
-        ChampSelectStateMachine stateMachine,
-        ILogger<LcuWebSocketWatcher> logger)
+        MatchSessionCoordinator coordinator,
+        ILogger<LcuWebSocketWatcher> logger,
+        HttpClient? httpClient = null)
     {
         _connectionProvider = connectionProvider;
-        _stateMachine = stateMachine;
+        _coordinator = coordinator;
         _logger = logger;
+        if (httpClient is not null)
+        {
+            _httpClient = httpClient;
+            _ownsHttpClient = false;
+        }
+        else
+        {
+            _httpClient = new HttpClient(CreateLocalLcuHttpHandler())
+            {
+                Timeout = TimeSpan.FromSeconds(4)
+            };
+            _ownsHttpClient = true;
+        }
     }
 
     public async Task RunAsync(CancellationToken ct)
@@ -70,7 +87,7 @@ public sealed class LcuWebSocketWatcher
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "LCU WebSocket session interrupted (Port {Port}). Reconnecting in 5s.", credentials?.Port);
-                _stateMachine.HandleConnectionLost();
+                _coordinator.HandleConnectionLost();
                 OnConnectionStatusChanged?.Invoke(LcuConnectionStatus.WaitingForClient);
                 try
                 {
@@ -100,9 +117,10 @@ public sealed class LcuWebSocketWatcher
         OnConnectionStatusChanged?.Invoke(LcuConnectionStatus.Connected);
         _logger.LogInformation("Connected to LCU WebSocket on port {Port}.", credentials.Port);
 
-        var subscribePayload = Encoding.UTF8.GetBytes($"[5, \"{ChampSelectEventTopic}\"]");
-        await ws.SendAsync(subscribePayload, WebSocketMessageType.Text, true, ct).ConfigureAwait(false);
+        await SubscribeTopicAsync(ws, GameflowPhaseEventTopic, ct).ConfigureAwait(false);
+        await SubscribeTopicAsync(ws, ChampSelectEventTopic, ct).ConfigureAwait(false);
 
+        await ProbeInitialGameflowPhaseAsync(credentials, basicAuth, ct).ConfigureAwait(false);
         await ProbeInitialSessionAsync(credentials, basicAuth, ct).ConfigureAwait(false);
 
         var buffer = new byte[16 * 1024];
@@ -117,7 +135,7 @@ public sealed class LcuWebSocketWatcher
                 result = await ws.ReceiveAsync(buffer, ct).ConfigureAwait(false);
                 if (result.MessageType == WebSocketMessageType.Close)
                 {
-                    _stateMachine.HandleConnectionLost();
+                    _coordinator.HandleConnectionLost();
                     OnConnectionStatusChanged?.Invoke(LcuConnectionStatus.WaitingForClient);
                     return;
                 }
@@ -135,8 +153,47 @@ public sealed class LcuWebSocketWatcher
             HandleWampMessage(messageText);
         }
 
-        _stateMachine.HandleConnectionLost();
+        _coordinator.HandleConnectionLost();
         OnConnectionStatusChanged?.Invoke(LcuConnectionStatus.WaitingForClient);
+    }
+
+    private static Task SubscribeTopicAsync(ClientWebSocket ws, string topic, CancellationToken ct)
+    {
+        var subscribePayload = Encoding.UTF8.GetBytes($"[5, \"{topic}\"]");
+        return ws.SendAsync(subscribePayload, WebSocketMessageType.Text, true, ct);
+    }
+
+    private async Task ProbeInitialGameflowPhaseAsync(LcuCredentials credentials, string basicAuth, CancellationToken ct)
+    {
+        var phaseUri = new Uri($"https://127.0.0.1:{credentials.Port}/lol-gameflow/v1/gameflow-phase");
+        EnsureLoopbackHost(phaseUri);
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, phaseUri);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Basic", basicAuth);
+
+            using var response = await _httpClient.SendAsync(request, ct).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                return;
+            }
+
+            var raw = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+            var phase = JsonSerializer.Deserialize<string>(raw, JsonOptions);
+            if (!string.IsNullOrWhiteSpace(phase))
+            {
+                _coordinator.ProcessGameflowPhase(phase);
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Initial LCU gameflow-phase probe skipped.");
+        }
     }
 
     private async Task ProbeInitialSessionAsync(LcuCredentials credentials, string basicAuth, CancellationToken ct)
@@ -144,13 +201,12 @@ public sealed class LcuWebSocketWatcher
         var sessionUri = new Uri($"https://127.0.0.1:{credentials.Port}/lol-champ-select/v1/session");
         EnsureLoopbackHost(sessionUri);
 
-        using var handler = CreateLocalLcuHttpHandler();
-        using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(4) };
-        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", basicAuth);
-
         try
         {
-            using var response = await http.GetAsync(sessionUri, ct).ConfigureAwait(false);
+            using var request = new HttpRequestMessage(HttpMethod.Get, sessionUri);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Basic", basicAuth);
+
+            using var response = await _httpClient.SendAsync(request, ct).ConfigureAwait(false);
             if (response.StatusCode == HttpStatusCode.NotFound)
             {
                 return;
@@ -163,7 +219,7 @@ public sealed class LcuWebSocketWatcher
                 if (snapshot is not null)
                 {
                     OnConnectionStatusChanged?.Invoke(LcuConnectionStatus.InChampSelect);
-                    _stateMachine.ProcessSnapshot(snapshot);
+                    _coordinator.ProcessChampSelectEvent("Update", snapshot);
                 }
             }
         }
@@ -199,12 +255,28 @@ public sealed class LcuWebSocketWatcher
             }
 
             var topic = root[1].GetString();
+            var payload = root[2];
+
+            if (string.Equals(topic, GameflowPhaseEventTopic, StringComparison.Ordinal))
+            {
+                if (payload.TryGetProperty("data", out var phaseProp) &&
+                    phaseProp.ValueKind == JsonValueKind.String)
+                {
+                    var phase = phaseProp.GetString();
+                    if (!string.IsNullOrWhiteSpace(phase))
+                    {
+                        _coordinator.ProcessGameflowPhase(phase);
+                    }
+                }
+
+                return;
+            }
+
             if (!string.Equals(topic, ChampSelectEventTopic, StringComparison.Ordinal))
             {
                 return;
             }
 
-            var payload = root[2];
             var eventType = payload.TryGetProperty("eventType", out var eventTypeProp)
                 ? eventTypeProp.GetString() ?? "Update"
                 : "Update";
@@ -216,16 +288,19 @@ public sealed class LcuWebSocketWatcher
                 snapshot = JsonSerializer.Deserialize<LcuSessionSnapshot>(dataProp.GetRawText(), JsonOptions);
             }
 
+            _coordinator.ProcessChampSelectEvent(eventType, snapshot);
+
             if (string.Equals(eventType, "Delete", StringComparison.OrdinalIgnoreCase))
             {
-                OnConnectionStatusChanged?.Invoke(LcuConnectionStatus.Connected);
+                if (_coordinator.CurrentPhase is not (MatchSessionPhase.LoadingGame or MatchSessionPhase.InGame))
+                {
+                    OnConnectionStatusChanged?.Invoke(LcuConnectionStatus.Connected);
+                }
             }
             else if (snapshot is not null)
             {
                 OnConnectionStatusChanged?.Invoke(LcuConnectionStatus.InChampSelect);
             }
-
-            _stateMachine.ProcessWampEvent(eventType, snapshot);
         }
         catch (Exception ex)
         {
@@ -257,12 +332,20 @@ public sealed class LcuWebSocketWatcher
                string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static void EnsureLoopbackHost(Uri uri)
+    internal static void EnsureLoopbackHost(Uri uri)
     {
         if (!string.Equals(uri.Host, "127.0.0.1", StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException($"Refusing self-signed LCU connection to non-loopback host '{uri.Host}'.");
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_ownsHttpClient)
+        {
+            _httpClient.Dispose();
         }
     }
 }

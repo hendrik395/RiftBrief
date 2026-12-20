@@ -23,14 +23,11 @@ public sealed class BadgeBackgroundConverter : IValueConverter
         var text = BrushHelper.NormalizeBadgeKey(value?.ToString());
         var hex = text switch
         {
-            "HOCH" or "GANK: HOCH" or "DU GEWINNST" or "EARLY DRUCK" or "CONTESTEN" or "LCU OK"
-                or "LANE GEWINNBAR" or "GANK-GEFAHR GERING" => "#163326",
-            "AGGRESSIV" or "TOP → BOT" or "BOT → TOP" or "WIR DRÜCKEN →" => "#132D3E",
-            "MITTEL" or "GANK: MITTEL" or "SKILL-MATCHUP" or "AUSGEGLICHEN" or "AUSGEWOGEN" or "FLEX / INVADE" or "NUR MIT PRIO" or "LCU PRÜFEN"
-                or "GANK-GEFAHR MITTEL" => "#362811",
-            "MEIDEN" or "OUTSCALING" or "DEFENSIV" or "← GEGNER DRÜCKT" or "MEIDEN / CROSS-MAP" or "LCU FEHLT"
-                or "SICHER SPIELEN" or "GANK-GEFAHR HOCH" => "#3A191D",
-            "IGNORIEREN" or "WEAKSIDE" or "AUSGEGLICHEN ↔" or "LCU OFFLINE" => "#212A34",
+            "HOCH" or "GANK: HOCH" or "DU GEWINNST" or "EARLY DRUCK" or "CONTESTEN" => "#163326",
+            "TOP → BOT" or "BOT → TOP" or "WIR DRÜCKEN →" => "#132D3E",
+            "MITTEL" or "GANK: MITTEL" or "SKILL-MATCHUP" or "AUSGEGLICHEN" or "FLEX / INVADE" or "NUR MIT PRIO" => "#362811",
+            "MEIDEN" or "OUTSCALING" or "← GEGNER DRÜCKT" or "MEIDEN / CROSS-MAP" => "#3A191D",
+            "IGNORIEREN" or "WEAKSIDE" or "AUSGEGLICHEN ↔" => "#212A34",
             _ => "#1E293B"
         };
 
@@ -48,14 +45,11 @@ public sealed class BadgeForegroundConverter : IValueConverter
         var text = BrushHelper.NormalizeBadgeKey(value?.ToString());
         var hex = text switch
         {
-            "HOCH" or "GANK: HOCH" or "DU GEWINNST" or "EARLY DRUCK" or "CONTESTEN" or "LCU OK"
-                or "LANE GEWINNBAR" or "GANK-GEFAHR GERING" => "#22C55E",
-            "AGGRESSIV" or "TOP → BOT" or "BOT → TOP" or "WIR DRÜCKEN →" => "#38BDF8",
-            "MITTEL" or "GANK: MITTEL" or "SKILL-MATCHUP" or "AUSGEGLICHEN" or "AUSGEWOGEN" or "FLEX / INVADE" or "← GEGNER DRÜCKT" or "NUR MIT PRIO" or "LCU PRÜFEN"
-                or "GANK-GEFAHR MITTEL" => "#F59E0B",
-            "MEIDEN" or "OUTSCALING" or "DEFENSIV" or "MEIDEN / CROSS-MAP" or "LCU FEHLT"
-                or "SICHER SPIELEN" or "GANK-GEFAHR HOCH" => "#EF4444",
-            "IGNORIEREN" or "WEAKSIDE" or "LCU OFFLINE" => "#94A3B8",
+            "HOCH" or "GANK: HOCH" or "DU GEWINNST" or "EARLY DRUCK" or "CONTESTEN" => "#22C55E",
+            "TOP → BOT" or "BOT → TOP" or "WIR DRÜCKEN →" => "#38BDF8",
+            "MITTEL" or "GANK: MITTEL" or "SKILL-MATCHUP" or "AUSGEGLICHEN" or "FLEX / INVADE" or "← GEGNER DRÜCKT" or "NUR MIT PRIO" => "#F59E0B",
+            "MEIDEN" or "OUTSCALING" or "MEIDEN / CROSS-MAP" => "#EF4444",
+            "IGNORIEREN" or "WEAKSIDE" => "#94A3B8",
             "AUSGEGLICHEN ↔" => "#CBD5E1",
             _ => "#E2E8F0"
         };

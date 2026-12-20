@@ -23,65 +23,28 @@ public sealed class LiveDraftSlot
     public bool IsHover => !IsLocked && !string.IsNullOrWhiteSpace(ChampionName) && ChampionName != "—";
 }
 
-public sealed record IconBadge(string Name, string IconPath);
-
-public sealed class BuildOptionView : INotifyPropertyChanged
-{
-    private bool _isSelected;
-
-    public string Name { get; init; } = string.Empty;
-    public string SourceTag { get; init; } = string.Empty;
-    public string Keystone { get; init; } = string.Empty;
-    public IReadOnlyList<string> CoreItems { get; init; } = [];
-    public IReadOnlyList<IconBadge> RuneIcons { get; init; } = [];
-    public IReadOnlyList<IconBadge> ItemIcons { get; init; } = [];
-    public bool HasItemIcons => ItemIcons.Count > 0;
-    public string KeystoneIconPath => RuneIcons.FirstOrDefault()?.IconPath ?? string.Empty;
-    public string CoreItemsText => CoreItems.Count > 0 ? string.Join(" → ", CoreItems) : string.Empty;
-    public string WhenToPick { get; init; } = string.Empty;
-    public string PowerSpikeNote { get; init; } = string.Empty;
-    public string LcuSyncBadge { get; init; } = string.Empty;
-    public string LcuSyncSummary { get; init; } = string.Empty;
-    public bool IsRecommended { get; init; }
-
-    public bool IsSelected
-    {
-        get => _isSelected;
-        set
-        {
-            if (_isSelected != value)
-            {
-                _isSelected = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
-            }
-        }
-    }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-}
-
 public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly ConfigLoader _configLoader;
     private readonly IDataDragonService _dataDragon;
-    private readonly IMetaRuneService _metaRunes;
-    private readonly ILcuLoadoutProvider _loadoutProvider;
+    private readonly ILcuRankProvider _rankProvider;
+    private readonly ILcuGameflowProvider _gameflowProvider;
+    private readonly MatchSessionCoordinator _coordinator;
     private readonly LcuWebSocketWatcher _lcuWatcher;
     private readonly LiveClientGameWatcher _liveGameWatcher;
     private readonly ChampSelectStateMachine _stateMachine;
     private readonly DraftContextBuilder _contextBuilder;
     private readonly IBriefingCoachClient _coachClient;
     private readonly MockDraftLoader _mockLoader;
-    private readonly ILiveGameVerifier _liveGameVerifier;
     private readonly ILogger<MainViewModel> _logger;
     private readonly SynchronizationContext? _uiContext;
 
     private CancellationTokenSource? _appCts;
+    private CancellationToken _appToken = CancellationToken.None;
     private CancellationTokenSource? _mockCts;
     private CancellationTokenSource? _liveDraftIconCts;
     private Task? _watcherTask;
     private Task? _liveGameWatcherTask;
-    private Task? _metaRuneSyncTask;
 
     private CockpitStatusPhase _statusPhase = CockpitStatusPhase.Waiting;
     private string _statusText = "Warte auf League Client...";
@@ -96,8 +59,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private IReadOnlyList<LiveDraftSlot> _liveAllySlots = [];
     private IReadOnlyList<LiveDraftSlot> _liveEnemySlots = [];
     private string _liveDraftPhaseLabel = string.Empty;
-    private IReadOnlyList<BuildOptionView> _buildOptions = [];
-    private BuildOptionView? _selectedBuildOption;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action? BriefingUpdated;
@@ -198,67 +159,47 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public bool HasLiveDraft => LiveAllySlots.Count > 0;
 
-    public IReadOnlyList<BuildOptionView> BuildOptions
-    {
-        get => _buildOptions;
-        private set
-        {
-            if (SetProperty(ref _buildOptions, value))
-            {
-                OnPropertyChanged(nameof(HasBuildOptions));
-            }
-        }
-    }
-
-    public bool HasBuildOptions => BuildOptions.Count > 0;
-
-    public BuildOptionView? SelectedBuildOption
-    {
-        get => _selectedBuildOption;
-        private set => SetProperty(ref _selectedBuildOption, value);
-    }
-
     public ICommand TestNextMockCommand { get; }
     public ICommand ReloadPatchCommand { get; }
-    public ICommand SelectBuildCommand { get; }
 
     public MainViewModel(
         ConfigLoader configLoader,
         IDataDragonService dataDragon,
-        IMetaRuneService metaRunes,
-        ILcuLoadoutProvider loadoutProvider,
+        ILcuRankProvider rankProvider,
+        ILcuGameflowProvider gameflowProvider,
+        MatchSessionCoordinator coordinator,
         LcuWebSocketWatcher lcuWatcher,
         LiveClientGameWatcher liveGameWatcher,
         ChampSelectStateMachine stateMachine,
         DraftContextBuilder contextBuilder,
         IBriefingCoachClient coachClient,
         MockDraftLoader mockLoader,
-        ILiveGameVerifier liveGameVerifier,
         ILogger<MainViewModel> logger)
     {
         _configLoader = configLoader;
         _dataDragon = dataDragon;
-        _metaRunes = metaRunes;
-        _loadoutProvider = loadoutProvider;
+        _rankProvider = rankProvider;
+        _gameflowProvider = gameflowProvider;
+        _coordinator = coordinator;
         _lcuWatcher = lcuWatcher;
         _liveGameWatcher = liveGameWatcher;
         _stateMachine = stateMachine;
         _contextBuilder = contextBuilder;
         _coachClient = coachClient;
         _mockLoader = mockLoader;
-        _liveGameVerifier = liveGameVerifier;
         _logger = logger;
         _uiContext = SynchronizationContext.Current;
 
         TestNextMockCommand = new RelayCommand(() => _ = RunMockAsync(null));
         ReloadPatchCommand = new RelayCommand(() => _ = ReloadPatchCacheAsync());
-        SelectBuildCommand = new RelayCommand<BuildOptionView>(SelectBuildOption);
 
         _lcuWatcher.OnConnectionStatusChanged += HandleLcuConnectionChanged;
         _stateMachine.OnPhaseChanged += HandleChampSelectPhaseChanged;
         _stateMachine.OnSessionUpdated += HandleLiveSessionUpdated;
         _stateMachine.OnFinalizationReady += HandleFinalizationReady;
-        _stateMachine.OnSessionEnded += HandleSessionEnded;
+        _coordinator.OnGameStartReached += HandleGameStartReached;
+        _coordinator.OnMatchCancelled += HandleMatchCancelled;
+        _coordinator.OnMatchEnded += HandleLiveMatchEnded;
         _liveGameWatcher.OnLiveMatchReady += HandleLiveMatchReady;
         _liveGameWatcher.OnLiveMatchEnded += HandleLiveMatchEnded;
     }
@@ -266,11 +207,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public async Task StartAsync(int? startupMockIndex = null)
     {
         _appCts = new CancellationTokenSource();
+        _appToken = _appCts.Token;
 
         await ReloadPatchCacheAsync().ConfigureAwait(false);
 
-        _watcherTask = Task.Run(() => _lcuWatcher.RunAsync(_appCts.Token));
-        _liveGameWatcherTask = Task.Run(() => _liveGameWatcher.RunAsync(_appCts.Token));
+        _watcherTask = Task.Run(() => _lcuWatcher.RunAsync(_appToken));
+        _liveGameWatcherTask = Task.Run(() => _liveGameWatcher.RunAsync(_appToken));
 
         if (startupMockIndex.HasValue)
         {
@@ -286,11 +228,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             var ct = _appCts?.Token ?? CancellationToken.None;
             await _dataDragon.SyncAsync(settings.Region, ct).ConfigureAwait(false);
 
-            // Sync Riot's CommunityDragon meta rune recommendations in tandem with patch check.
-            var pool = _configLoader.LoadChampionPool();
-            var poolIds = ResolvePoolChampionIds(pool);
-            _metaRuneSyncTask = _metaRunes.SyncAsync(poolIds, ct);
-
             RunOnUi(() =>
             {
                 PatchText = _dataDragon.IsOfflineCache
@@ -302,7 +239,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 }
             });
 
-            await Task.WhenAny(_metaRuneSyncTask, Task.Delay(TimeSpan.FromSeconds(4), ct)).ConfigureAwait(false);
+            await RefreshSoloRankAsync().ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -353,21 +290,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
-    private void SelectBuildOption(BuildOptionView? option)
-    {
-        if (option is null)
-        {
-            return;
-        }
-
-        foreach (var item in BuildOptions)
-        {
-            item.IsSelected = ReferenceEquals(item, option);
-        }
-
-        SelectedBuildOption = option;
-    }
-
     private void HandleLcuConnectionChanged(LcuConnectionStatus status)
     {
         RunOnUi(() =>
@@ -384,9 +306,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                     StatusText = "Warte auf League Client...";
                     break;
                 case LcuConnectionStatus.Connected:
-                    StatusPhase = CockpitStatusPhase.Connected;
-                    StatusText = "Verbunden (Standby)";
                     _ = RefreshSoloRankAsync();
+                    if (_coordinator.CurrentPhase is not (MatchSessionPhase.LoadingGame or MatchSessionPhase.InGame) &&
+                        StatusPhase != CockpitStatusPhase.Ready)
+                    {
+                        StatusPhase = CockpitStatusPhase.Connected;
+                        StatusText = "Verbunden (Standby)";
+                    }
                     break;
                 case LcuConnectionStatus.InChampSelect:
                     StatusPhase = CockpitStatusPhase.Connected;
@@ -496,38 +422,128 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private void HandleFinalizationReady(LcuSessionSnapshot snapshot, string fingerprint, CancellationToken ct)
     {
-        // Do NOT generate a briefing during Champ Select: Riot hides enemy roles and enemy Summoner Spells
-        // (including Smite) until the game starts, which causes wrong enemy lane/jungler assignments.
-        // Instead, switch LiveClientGameWatcher to fast polling and wait for confirmed roles from port 2999.
+        // Wait for LCU GameStart (Loading Screen) where /lol-gameflow/v1/session exposes confirmed
+        // enemy roles and all 20 Summoner Spells (including enemy Smite); also speed up Port 2999 fallback.
         _liveGameWatcher.NotifyGameLaunching();
 
         RunOnUi(() =>
         {
             StatusPhase = CockpitStatusPhase.Connected;
-            StatusText = "Draft fertig – warte auf Spielstart & bestätigte Rollen...";
+            StatusText = "Draft fertig – warte auf Ladebildschirm (GameStart)...";
         });
+    }
+
+    private void HandleGameStartReached(CancellationToken matchCt)
+    {
+        _liveGameWatcher.NotifyGameLaunching();
+        var appToken = _appToken;
+
+        _ = Task.Run(async () =>
+        {
+            string? claimedKey = null;
+
+            try
+            {
+                if (matchCt.IsCancellationRequested || appToken.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(matchCt, appToken);
+                var ct = linkedCts.Token;
+
+                RunOnUi(() =>
+                {
+                    StatusPhase = CockpitStatusPhase.Loading;
+                    StatusText = "Ladebildschirm – lade bestätigte Rollen & Briefing...";
+                });
+
+                LcuSessionSnapshot? snapshot = null;
+                const int maxAttempts = 5;
+                for (var attempt = 1; attempt <= maxAttempts; attempt++)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    snapshot = await _gameflowProvider
+                        .TryGetGameflowSessionSnapshotAsync(_coordinator.LastLocalChampionId, ct)
+                        .ConfigureAwait(false);
+                    if (snapshot is not null)
+                    {
+                        break;
+                    }
+
+                    if (attempt < maxAttempts)
+                    {
+                        await Task.Delay(TimeSpan.FromMilliseconds(450), ct).ConfigureAwait(false);
+                    }
+                }
+
+                if (snapshot is null)
+                {
+                    _logger.LogInformation("LCU gameflow session incomplete at GameStart after {Attempts} attempts; waiting for Live Client Data fallback.", maxAttempts);
+                    RunOnUi(() =>
+                    {
+                        StatusPhase = CockpitStatusPhase.Connected;
+                        StatusText = "Ladebildschirm – warte auf bestätigte Rollen...";
+                    });
+                    return;
+                }
+
+                if (!_coordinator.TryClaimBriefing(snapshot, out var matchKey))
+                {
+                    _logger.LogDebug("Briefing already claimed for match key {MatchKey}.", matchKey);
+                    return;
+                }
+
+                claimedKey = matchKey;
+                await ExecuteBriefingPipelineAsync(snapshot, matchKey, "Loading Screen", ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                if (claimedKey is not null)
+                {
+                    _coordinator.ReleaseBriefingClaim(claimedKey);
+                }
+            }
+            catch (Exception ex)
+            {
+                if (claimedKey is not null)
+                {
+                    _coordinator.ReleaseBriefingClaim(claimedKey);
+                }
+
+                _logger.LogError(ex, "Unhandled error in GameStart loading-screen briefing pipeline.");
+                RunOnUi(() =>
+                {
+                    StatusPhase = CockpitStatusPhase.Error;
+                    StatusText = "Loading-Screen-Briefing Fehler";
+                    BannerMessage = ex.Message;
+                    IsBannerWarning = true;
+                });
+            }
+        }, CancellationToken.None);
     }
 
     private void HandleLiveMatchReady(LcuSessionSnapshot snapshot, string fingerprint, CancellationToken ct)
     {
+        if (!_coordinator.TryClaimBriefing(snapshot, out var matchKey))
+        {
+            _logger.LogDebug("Live Client Data fallback skipped; match {MatchKey} already briefed during GameStart.", matchKey);
+            return;
+        }
+
         _ = Task.Run(async () =>
         {
             try
             {
-                await ExecuteBriefingPipelineAsync(snapshot, fingerprint, "Live-Match", ct).ConfigureAwait(false);
-
-                var settings = _configLoader.LoadAppSettings();
-                if (settings.Features.EnableLiveClientVerification)
-                {
-                    await _liveGameVerifier.VerifyAtGameStartAsync(ct).ConfigureAwait(false);
-                }
+                await ExecuteBriefingPipelineAsync(snapshot, matchKey, "Live-Match", ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {
-                // App shutting down.
+                _coordinator.ReleaseBriefingClaim(matchKey);
             }
             catch (Exception ex)
             {
+                _coordinator.ReleaseBriefingClaim(matchKey);
                 _logger.LogError(ex, "Unhandled error in live match briefing pipeline.");
                 RunOnUi(() =>
                 {
@@ -540,32 +556,26 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }, CancellationToken.None);
     }
 
+    private void HandleMatchCancelled(string reason)
+    {
+        RunOnUi(() =>
+        {
+            LiveAllySlots = [];
+            LiveEnemySlots = [];
+            LiveDraftPhaseLabel = string.Empty;
+            StatusPhase = CockpitStatusPhase.Connected;
+            StatusText = "Champ Select abgebrochen (Standby)";
+            BannerMessage = null;
+            IsBannerWarning = false;
+        });
+    }
+
     private void HandleLiveMatchEnded()
     {
         RunOnUi(() =>
         {
             StatusPhase = CockpitStatusPhase.Connected;
             StatusText = "Match beendet (Standby)";
-        });
-    }
-
-    private void HandleSessionEnded(string reason)
-    {
-        // Champ Select ends both on Dodge AND on normal transition to Loading Screen.
-        // Speed up Live Client Data polling so we catch game start immediately.
-        _liveGameWatcher.NotifyGameLaunching();
-
-        RunOnUi(() =>
-        {
-            if (StatusPhase == CockpitStatusPhase.Loading)
-            {
-                return;
-            }
-
-            StatusPhase = CockpitStatusPhase.Connected;
-            StatusText = "Warte auf Spielstart & bestätigte Rollen...";
-            BannerMessage = null;
-            IsBannerWarning = false;
         });
     }
 
@@ -585,45 +595,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         });
 
         var settings = _configLoader.LoadAppSettings();
-        var localMember = snapshot.MyTeam.FirstOrDefault(m => m.CellId == snapshot.LocalPlayerCellId);
-        var localChampId = localMember is { ChampionId: > 0 } ? localMember.ChampionId : 106;
-
-        // Ensure patch meta runes have finished syncing (with short cap) before reading them for Mock/Live.
-        if (_metaRuneSyncTask is { IsCompleted: false })
-        {
-            await Task.WhenAny(_metaRuneSyncTask, Task.Delay(TimeSpan.FromSeconds(2), ct)).ConfigureAwait(false);
-        }
-
-        // Fetch user's LCU Item Sets & Rune Pages (if client is open) + Meta Rune Recommendations.
-        var loadout = await _loadoutProvider.TryGetPlayerLoadoutAsync(localChampId, ct).ConfigureAwait(false);
-        var pool = _configLoader.LoadChampionPool();
-        var mainRole = DraftContextBuilder.NormalizeRole(pool.PrimaryRole) ?? "JUNGLE";
-        var localRole = DraftContextBuilder.NormalizeRole(localMember?.AssignedPosition) ?? mainRole;
-        var metaRunes = _metaRunes.GetRecommendedRunes(localChampId, localRole);
-
-        // Off-Role champion (e.g. autofilled support) is usually not part of the synced pool:
-        // fetch its Riot meta runes on demand (short cap so the briefing is never blocked).
-        if (metaRunes.Count == 0 && localMember is { ChampionId: > 0 })
-        {
-            try
-            {
-                var syncIds = ResolvePoolChampionIds(pool);
-                if (!syncIds.Contains(localChampId))
-                {
-                    syncIds.Add(localChampId);
-                }
-
-                await Task.WhenAny(_metaRunes.SyncAsync(syncIds, ct), Task.Delay(TimeSpan.FromSeconds(2.5), ct))
-                    .ConfigureAwait(false);
-                metaRunes = _metaRunes.GetRecommendedRunes(localChampId, localRole);
-            }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-            {
-                // Sync timed out internally; continue without meta runes.
-            }
-        }
-
-        var context = _contextBuilder.Build(snapshot, settings, loadout, metaRunes);
+        var soloRank = await _rankProvider.TryGetSoloQueueRankAsync(ct).ConfigureAwait(false);
+        var context = _contextBuilder.Build(snapshot, settings, soloRank);
         var result = await _coachClient.GenerateBriefingAsync(context, fingerprint, ct).ConfigureAwait(false);
 
         ct.ThrowIfCancellationRequested();
@@ -634,7 +607,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         var liveAllies = BuildSlotsFromContext(context.Allies, iconMap);
         var liveEnemies = BuildSlotsFromContext(context.Enemies, iconMap);
-        var buildOptions = await BuildSelectableBuildOptionsAsync(context, result.Briefing, ct).ConfigureAwait(false);
 
         ct.ThrowIfCancellationRequested();
 
@@ -646,8 +618,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 : "LIVE-MATCH · BESTÄTIGTE ROLLEN";
             LiveAllySlots = liveAllies;
             LiveEnemySlots = liveEnemies;
-            BuildOptions = buildOptions;
-            SelectedBuildOption = buildOptions.FirstOrDefault(b => b.IsSelected) ?? buildOptions.FirstOrDefault();
 
             StatusPhase = CockpitStatusPhase.Ready;
             SoloRankText = $"SoloQ: {context.MyElo}";
@@ -728,31 +698,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         briefing.Pathing.EnemyJunglerIcon = enemyJglIcon;
         briefing.JungleMatchup.MyChampionIcon = myJglIcon;
         briefing.JungleMatchup.EnemyJunglerIcon = enemyJglIcon;
-
-        if (briefing.IsOffRole)
-        {
-            var role = context.MyRole.Trim().ToUpperInvariant();
-            var laneRoles = role is "BOT" or "SUPPORT" ? new[] { "BOT", "SUPPORT" } : new[] { role };
-
-            // Local player first, then the lane partner.
-            var laneAllies = context.Allies
-                .Where(a => laneRoles.Contains(a.Role, StringComparer.OrdinalIgnoreCase))
-                .OrderByDescending(a => a.IsLocalPlayer)
-                .ToList();
-            var laneEnemies = context.Enemies
-                .Where(e => laneRoles.Contains(e.Role, StringComparer.OrdinalIgnoreCase))
-                .ToList();
-
-            var focus = briefing.LaneFocus;
-            focus.AllyIcons = laneAllies.Select(a => GetIcon(a.Champion)).Where(p => !string.IsNullOrEmpty(p)).ToList();
-            focus.EnemyIcons = laneEnemies.Select(e => GetIcon(e.Champion)).Where(p => !string.IsNullOrEmpty(p)).ToList();
-            focus.MatchupChampionsLabel =
-                $"{string.Join(" + ", laneAllies.Select(a => a.Champion))} vs {string.Join(" + ", laneEnemies.Select(e => e.Champion))}".Trim();
-
-            var enemyJungler = context.Enemies.FirstOrDefault(e => e.Role == "JUNGLE")?.Champion ?? string.Empty;
-            focus.EnemyJungler = enemyJungler;
-            focus.EnemyJunglerIcon = GetIcon(enemyJungler);
-        }
     }
 
     private static IReadOnlyList<LiveDraftSlot> BuildSlotsFromContext(
@@ -781,226 +726,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _ => 5
     };
 
-    private async Task<IReadOnlyList<BuildOptionView>> BuildSelectableBuildOptionsAsync(
-        DraftContextPayload context,
-        PreGameBriefing briefing,
-        CancellationToken ct)
-    {
-        var rawOptions = new List<(string Name, string SourceTag, string Keystone, IReadOnlyList<string> Runes, IReadOnlyList<string> Items, string WhenToPick, string PowerSpikeNote, string LcuSyncBadge, string LcuSyncSummary)>();
-        var recName = (briefing.ChampionStance.RecommendedBuildName ?? string.Empty).Trim();
-        var normalizedRec = recName.StartsWith("Item-Set:", StringComparison.OrdinalIgnoreCase)
-            ? recName["Item-Set:".Length..].Trim()
-            : recName;
-
-        if (context.MyChampionProfile is { Builds.Count: > 0 })
-        {
-            foreach (var build in context.MyChampionProfile.Builds)
-            {
-                var metaMatch = context.MetaRuneRecommendations.FirstOrDefault(r =>
-                    !string.IsNullOrWhiteSpace(build.Keystone) &&
-                    string.Equals(r.Keystone, build.Keystone, StringComparison.OrdinalIgnoreCase) &&
-                    r.Runes.Count >= 4);
-
-                var runes = build.Runes.Count > 0
-                    ? build.Runes
-                    : (metaMatch is not null
-                        ? metaMatch.Runes
-                        : (string.IsNullOrWhiteSpace(build.Keystone) ? [] : new List<string> { build.Keystone }));
-
-                var sourceTag = build.WhenToPick.Contains("U.GG", StringComparison.OrdinalIgnoreCase)
-                    ? "U.GG Platin · Meta-Build"
-                    : "Meta-Build";
-
-                var compat = LcuLoadoutCompatibilityEvaluator.Evaluate(
-                    build,
-                    context.MyItemSets,
-                    context.MyRunePages);
-
-                rawOptions.Add((
-                    build.Name,
-                    sourceTag,
-                    build.Keystone,
-                    runes,
-                    build.CoreItems,
-                    build.WhenToPick,
-                    build.PowerSpikeNote,
-                    compat.StatusBadge,
-                    compat.Summary));
-            }
-        }
-        else if (context.MyItemSets.Count > 0)
-        {
-            foreach (var set in context.MyItemSets)
-            {
-                var matchedRune = LcuLoadoutProvider.FindBestMatchingRunePage(
-                    context.MyRunePages,
-                    set.Title,
-                    context.MyChampion);
-
-                IReadOnlyList<string> runeList;
-                string keystoneLabel;
-                string sourceTag;
-
-                if (matchedRune is { Runes.Count: > 0 })
-                {
-                    runeList = matchedRune.Runes;
-                    keystoneLabel = $"{matchedRune.Name} ({matchedRune.Keystone})";
-                    sourceTag = $"Mein Item-Set + Runenseite ({matchedRune.Name})";
-                }
-                else
-                {
-                    var isApStyle = set.Title.Contains("AP", StringComparison.OrdinalIgnoreCase) ||
-                                    set.Title.Contains("Speed", StringComparison.OrdinalIgnoreCase) ||
-                                    set.Title.Contains("Dusk", StringComparison.OrdinalIgnoreCase);
-
-                    var metaFallback = isApStyle
-                        ? (context.MetaRuneRecommendations.FirstOrDefault(r =>
-                               r.Keystone.Contains("Lethal", StringComparison.OrdinalIgnoreCase))
-                           ?? context.MetaRuneRecommendations.FirstOrDefault())
-                        : (context.MetaRuneRecommendations.FirstOrDefault(r =>
-                               r.Keystone.Contains("Press", StringComparison.OrdinalIgnoreCase))
-                           ?? context.MetaRuneRecommendations.FirstOrDefault());
-
-                    if (metaFallback is { Runes.Count: > 0 })
-                    {
-                        runeList = metaFallback.Runes;
-                        keystoneLabel = metaFallback.Keystone;
-                    }
-                    else
-                    {
-                        runeList = [];
-                        keystoneLabel = briefing.ChampionStance.RecommendedRunePage;
-                    }
-
-                    sourceTag = "Mein Item-Set (LCU) · Patch-Meta-Runen";
-                }
-
-                rawOptions.Add((
-                    set.Title,
-                    sourceTag,
-                    keystoneLabel,
-                    runeList,
-                    set.CoreItems,
-                    "Aus deinen eigenen League-Client Item-Sets geladen.",
-                    string.Empty,
-                    string.Empty,
-                    string.Empty));
-            }
-        }
-        else
-        {
-            // Champion not in pool and no own item sets (typical Off-Role pick): show Riot patch meta runes.
-            foreach (var rec in context.MetaRuneRecommendations.Where(r => r.Runes.Count > 0).Take(2))
-            {
-                rawOptions.Add((
-                    string.IsNullOrWhiteSpace(rec.Name) ? rec.Keystone : rec.Name,
-                    $"Riot Patch-Meta-Runen · {context.MyChampion} {context.MyRole}",
-                    rec.Keystone,
-                    rec.Runes,
-                    Array.Empty<string>(),
-                    $"{rec.PrimaryStyle} + {rec.SecondaryStyle}",
-                    string.Empty,
-                    string.Empty,
-                    string.Empty));
-            }
-        }
-
-        var distinctRunes = rawOptions.SelectMany(o => o.Runes).Where(r => !string.IsNullOrWhiteSpace(r)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        var distinctItems = rawOptions.SelectMany(o => o.Items).Where(i => !string.IsNullOrWhiteSpace(i)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-
-        var runePairsTask = Task.WhenAll(distinctRunes.Select(async r => (r, await _dataDragon.EnsureRuneIconAsync(r, ct).ConfigureAwait(false) ?? string.Empty)));
-        var itemPairsTask = Task.WhenAll(distinctItems.Select(async i => (i, await _dataDragon.EnsureItemIconAsync(i, ct).ConfigureAwait(false) ?? string.Empty)));
-
-        await Task.WhenAll(runePairsTask, itemPairsTask).ConfigureAwait(false);
-
-        var runeIconDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (name, path) in await runePairsTask.ConfigureAwait(false))
-        {
-            runeIconDict[name] = path;
-        }
-
-        var itemIconDict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (name, path) in await itemPairsTask.ConfigureAwait(false))
-        {
-            itemIconDict[name] = path;
-        }
-
-        var recommendedIndex = ResolveSingleRecommendedIndex(rawOptions, normalizedRec);
-
-        var list = rawOptions.Select((o, idx) => new BuildOptionView
-        {
-            Name = o.Name,
-            SourceTag = o.SourceTag,
-            Keystone = o.Keystone,
-            CoreItems = o.Items,
-            RuneIcons = o.Runes.Select(r => new IconBadge(r, runeIconDict.TryGetValue(r, out var p) ? p : string.Empty)).ToList(),
-            ItemIcons = o.Items.Select(i => new IconBadge(i, itemIconDict.TryGetValue(i, out var p) ? p : string.Empty)).ToList(),
-            WhenToPick = o.WhenToPick,
-            PowerSpikeNote = o.PowerSpikeNote,
-            LcuSyncBadge = o.LcuSyncBadge,
-            LcuSyncSummary = o.LcuSyncSummary,
-            IsRecommended = idx == recommendedIndex,
-            IsSelected = idx == recommendedIndex
-        }).ToList();
-
-        return list;
-    }
-
-    private static int ResolveSingleRecommendedIndex(
-        IReadOnlyList<(string Name, string SourceTag, string Keystone, IReadOnlyList<string> Runes, IReadOnlyList<string> Items, string WhenToPick, string PowerSpikeNote, string LcuSyncBadge, string LcuSyncSummary)> options,
-        string normalizedRec)
-    {
-        if (options.Count == 0)
-        {
-            return -1;
-        }
-
-        if (!string.IsNullOrWhiteSpace(normalizedRec))
-        {
-            for (var i = 0; i < options.Count; i++)
-            {
-                if (string.Equals(options[i].Name.Trim(), normalizedRec, StringComparison.OrdinalIgnoreCase))
-                {
-                    return i;
-                }
-            }
-
-            var bestIdx = -1;
-            var bestLen = -1;
-            for (var i = 0; i < options.Count; i++)
-            {
-                var candidate = options[i].Name.Trim();
-                if (string.IsNullOrWhiteSpace(candidate))
-                {
-                    continue;
-                }
-
-                if (normalizedRec.Contains(candidate, StringComparison.OrdinalIgnoreCase) ||
-                    candidate.Contains(normalizedRec, StringComparison.OrdinalIgnoreCase))
-                {
-                    if (candidate.Length > bestLen)
-                    {
-                        bestLen = candidate.Length;
-                        bestIdx = i;
-                    }
-                }
-            }
-
-            if (bestIdx >= 0)
-            {
-                return bestIdx;
-            }
-        }
-
-        return 0;
-    }
-
     private async Task RefreshSoloRankAsync()
     {
         try
         {
             var ct = _appCts?.Token ?? CancellationToken.None;
-            var rank = await _loadoutProvider.TryGetSoloQueueRankAsync(ct).ConfigureAwait(false);
+            var rank = await _rankProvider.TryGetSoloQueueRankAsync(ct).ConfigureAwait(false);
             if (!string.IsNullOrWhiteSpace(rank))
             {
                 RunOnUi(() => SoloRankText = $"SoloQ: {rank}");
@@ -1014,31 +745,6 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             _logger.LogDebug(ex, "Live SoloQ rank refresh skipped.");
         }
-    }
-
-    private List<int> ResolvePoolChampionIds(ChampionPoolConfig pool)
-    {
-        var ids = new List<int>();
-        foreach (var champ in pool.Champions)
-        {
-            // Match known pool champions by DataDragon name lookup (scan standard IDs 1..1200).
-            for (var id = 1; id <= 1200; id++)
-            {
-                var name = _dataDragon.GetChampionName(id);
-                if (string.Equals(name, champ.Name, StringComparison.OrdinalIgnoreCase))
-                {
-                    ids.Add(id);
-                    break;
-                }
-            }
-        }
-
-        if (ids.Count == 0)
-        {
-            ids.Add(106); // Volibear default
-        }
-
-        return ids;
     }
 
     private static string NormalizeShortRole(string? role)
@@ -1091,7 +797,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _stateMachine.OnPhaseChanged -= HandleChampSelectPhaseChanged;
         _stateMachine.OnSessionUpdated -= HandleLiveSessionUpdated;
         _stateMachine.OnFinalizationReady -= HandleFinalizationReady;
-        _stateMachine.OnSessionEnded -= HandleSessionEnded;
+        _coordinator.OnGameStartReached -= HandleGameStartReached;
+        _coordinator.OnMatchCancelled -= HandleMatchCancelled;
+        _coordinator.OnMatchEnded -= HandleLiveMatchEnded;
         _liveGameWatcher.OnLiveMatchReady -= HandleLiveMatchReady;
         _liveGameWatcher.OnLiveMatchEnded -= HandleLiveMatchEnded;
 
@@ -1108,12 +816,5 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         public event EventHandler? CanExecuteChanged { add { } remove { } }
         public bool CanExecute(object? parameter) => true;
         public void Execute(object? parameter) => execute();
-    }
-
-    private sealed class RelayCommand<T>(Action<T?> execute) : ICommand
-    {
-        public event EventHandler? CanExecuteChanged { add { } remove { } }
-        public bool CanExecute(object? parameter) => true;
-        public void Execute(object? parameter) => execute(parameter is T typed ? typed : default);
     }
 }

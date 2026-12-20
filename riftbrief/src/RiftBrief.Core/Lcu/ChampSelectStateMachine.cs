@@ -1,37 +1,29 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
-using RiftBrief.Core.Config;
 using RiftBrief.Core.Models;
 
 namespace RiftBrief.Core.Lcu;
 
 public sealed class ChampSelectStateMachine : IDisposable
 {
-    private readonly FeatureFlags _features;
     private readonly ILogger<ChampSelectStateMachine> _logger;
     private readonly object _gate = new();
 
     private CancellationTokenSource? _activeSessionCts;
     private string? _lastProcessedFingerprint;
-    private long? _lastNotifiedPickActionId;
     private string _lastPhase = string.Empty;
 
     public bool IsInSession { get; private set; }
-    public bool IsLocalPlayerActivePickTurn { get; private set; }
     public string? LastProcessedFingerprint => _lastProcessedFingerprint;
 
     public event Action<LcuSessionSnapshot, string, CancellationToken>? OnFinalizationReady;
     public event Action<LcuSessionSnapshot>? OnSessionUpdated;
     public event Action<string>? OnSessionEnded;
-    public event Action<LcuSessionSnapshot>? OnMyTurnToPick;
     public event Action<string>? OnPhaseChanged;
 
-    public ChampSelectStateMachine(
-        FeatureFlags features,
-        ILogger<ChampSelectStateMachine> logger)
+    public ChampSelectStateMachine(ILogger<ChampSelectStateMachine> logger)
     {
-        _features = features;
         _logger = logger;
     }
 
@@ -53,7 +45,6 @@ public sealed class ChampSelectStateMachine : IDisposable
             return;
         }
 
-        LcuSessionSnapshot? pickTurnSnapshot = null;
         LcuSessionSnapshot? finalizationSnapshot = null;
         string? finalizationFingerprint = null;
         CancellationToken finalizationToken = default;
@@ -67,17 +58,6 @@ public sealed class ChampSelectStateMachine : IDisposable
             {
                 _lastPhase = phase;
                 phaseChanged = phase;
-            }
-
-            var activePickAction = FindLocalActivePickAction(snapshot);
-            IsLocalPlayerActivePickTurn = activePickAction is not null;
-
-            if (_features.EnableDraftAdvisor &&
-                activePickAction is not null &&
-                _lastNotifiedPickActionId != activePickAction.Id)
-            {
-                _lastNotifiedPickActionId = activePickAction.Id;
-                pickTurnSnapshot = snapshot;
             }
 
             // Ignore pure hover updates and all non-FINALIZATION phases for briefing generation.
@@ -108,11 +88,6 @@ public sealed class ChampSelectStateMachine : IDisposable
         if (!string.IsNullOrWhiteSpace(phaseChanged))
         {
             OnPhaseChanged?.Invoke(phaseChanged);
-        }
-
-        if (pickTurnSnapshot is not null)
-        {
-            OnMyTurnToPick?.Invoke(pickTurnSnapshot);
         }
 
         if (finalizationSnapshot is not null && finalizationFingerprint is not null)
@@ -170,9 +145,7 @@ public sealed class ChampSelectStateMachine : IDisposable
             shouldNotify = IsInSession || _activeSessionCts is not null;
             CancelActiveSessionLocked();
             IsInSession = false;
-            IsLocalPlayerActivePickTurn = false;
             _lastProcessedFingerprint = null;
-            _lastNotifiedPickActionId = null;
             _lastPhase = string.Empty;
         }
 
@@ -202,24 +175,5 @@ public sealed class ChampSelectStateMachine : IDisposable
             _activeSessionCts.Dispose();
             _activeSessionCts = null;
         }
-    }
-
-    private static LcuAction? FindLocalActivePickAction(LcuSessionSnapshot snapshot)
-    {
-        foreach (var turn in snapshot.Actions)
-        {
-            foreach (var action in turn)
-            {
-                if (action.ActorCellId == snapshot.LocalPlayerCellId &&
-                    string.Equals(action.Type, "pick", StringComparison.OrdinalIgnoreCase) &&
-                    action.IsInProgress &&
-                    !action.Completed)
-                {
-                    return action;
-                }
-            }
-        }
-
-        return null;
     }
 }

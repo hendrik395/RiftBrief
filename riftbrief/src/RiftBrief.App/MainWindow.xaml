@@ -65,41 +65,6 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
-
-        <Style x:Key="BuildChipButton" TargetType="Button">
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Background" Value="#111820" />
-            <Setter Property="BorderBrush" Value="#2D3A4A" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="10,5" />
-            <Setter Property="Margin" Value="0,0,6,6" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="7"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#1B2634" />
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#38BDF8" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                    <Setter Property="Background" Value="#132D3E" />
-                    <Setter Property="BorderBrush" Value="#38BDF8" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
     </Window.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -306,7 +271,7 @@
                                Foreground="#F8FAFC"
                                HorizontalAlignment="Center"
                                Margin="0,0,0,8" />
-                    <TextBlock Text="Während Ban/Pick siehst du oben die Live-Champions. Sobald das Spiel startet und alle Rollen &amp; Summoners (inkl. Gegner-Smite) bestätigt sind, erscheint dein Briefing automatisch."
+                    <TextBlock Text="Während Ban/Pick siehst du oben die Live-Champions. Sobald der Ladebildschirm startet (GameStart) und alle Rollen &amp; Summoners (inkl. Gegner-Smite) bestätigt sind, erscheint dein Briefing automatisch."
                                FontSize="13.5"
                                Foreground="#94A3B8"
                                TextWrapping="Wrap"
@@ -320,7 +285,7 @@
                 </StackPanel>
             </Border>
 
-            <!-- 5-Karten-Cockpit -->
+            <!-- Pre-Game-Cockpit -->
             <Grid Grid.Row="3" Visibility="{Binding HasBriefing, Converter={StaticResource BoolToVis}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -328,7 +293,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- 2. Hero-Banner (1: Spieluhr & Timing | 2: Pathing & Kampf-Urteil) -->
+                <!-- 2. Hero-Banner (1: Spieluhr & Timing | 2: Pathing & Jungle-Matchup) -->
                 <Grid Grid.Row="0" Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1*" />
@@ -434,8 +399,7 @@
                     </Border>
 
                     <!-- Rechts: Pathing & Jungle-Matchup (Symmetrisch: Dein Pfad vs Gegner-Pfad + 1v1/Krabbe Badges + Counterplay) -->
-                    <Border Grid.Column="2" Style="{StaticResource CardBorder}" BorderBrush="#1E3A5F"
-                            Visibility="{Binding Briefing.IsOffRole, Converter={StaticResource InvertBoolToVis}}">
+                    <Border Grid.Column="2" Style="{StaticResource CardBorder}" BorderBrush="#1E3A5F">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,8">
                                 <TextBlock Text="2 · PATHING &amp; JUNGLE-MATCHUP" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
@@ -531,7 +495,7 @@
                                 </Border>
                             </Grid>
 
-                            <!-- Kompakter Counterplay- & Krabben-Streifen (ersetzt alten Block 4) -->
+                            <!-- Kompakter Counterplay- & Krabben-Streifen -->
                             <Border Background="#111820"
                                     BorderBrush="#25303C"
                                     BorderThickness="1"
@@ -573,615 +537,128 @@
                             </Border>
                         </StackPanel>
                     </Border>
-
-                    <!-- Rechts (nur Off-Role): Lane-Matchup für die gespielte Rolle statt Jungle-Pathing -->
-                    <Border Grid.Column="2" Style="{StaticResource CardBorder}" BorderBrush="#1E3A5F"
-                            Visibility="{Binding Briefing.IsOffRole, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,8">
-                                <TextBlock Text="{Binding Briefing.MyRoleLabel, StringFormat='2 · LANE-MATCHUP · {0}'}" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Border Background="{Binding Briefing.LaneFocus.LaneVerdict, Converter={StaticResource BadgeBg}}"
-                                            CornerRadius="4"
-                                            Padding="8,3"
-                                            Margin="0,0,6,0">
-                                        <TextBlock Text="{Binding Briefing.LaneFocus.LaneVerdict}"
-                                                   FontSize="11"
-                                                   FontWeight="Bold"
-                                                   Foreground="{Binding Briefing.LaneFocus.LaneVerdict, Converter={StaticResource BadgeFg}}" />
-                                    </Border>
-                                    <Border Background="{Binding Briefing.LaneFocus.GankDanger, Converter={StaticResource BadgeBg}}"
-                                            CornerRadius="4"
-                                            Padding="8,3">
-                                        <TextBlock Text="{Binding Briefing.LaneFocus.GankDanger}"
-                                                   FontSize="11"
-                                                   FontWeight="Bold"
-                                                   Foreground="{Binding Briefing.LaneFocus.GankDanger, Converter={StaticResource BadgeFg}}" />
-                                    </Border>
-                                </StackPanel>
-                            </DockPanel>
-
-                            <!-- Lane-Portraits: Du (+ Lane-Partner) vs. Lane-Gegner -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8" ToolTip="{Binding Briefing.LaneFocus.MatchupChampionsLabel}">
-                                <ItemsControl ItemsSource="{Binding Briefing.LaneFocus.AllyIcons}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Width="28" Height="28" CornerRadius="5" BorderBrush="#38BDF8" BorderThickness="1.5" Background="#1E293B" ClipToBounds="True" Margin="0,0,3,0">
-                                                <Image Source="{Binding Converter={StaticResource PathToImg}}" Stretch="UniformToFill" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <TextBlock Text="vs" FontSize="10" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center" Margin="4,0,6,0" />
-                                <ItemsControl ItemsSource="{Binding Briefing.LaneFocus.EnemyIcons}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Width="28" Height="28" CornerRadius="5" BorderBrush="#EF4444" BorderThickness="1.5" Background="#1E293B" ClipToBounds="True" Margin="0,0,3,0">
-                                                <Image Source="{Binding Converter={StaticResource PathToImg}}" Stretch="UniformToFill" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <TextBlock Text="{Binding Briefing.LaneFocus.MatchupChampionsLabel}"
-                                           FontSize="11"
-                                           FontWeight="SemiBold"
-                                           Foreground="#94A3B8"
-                                           VerticalAlignment="Center"
-                                           TextTrimming="CharacterEllipsis"
-                                           Margin="8,0,0,0" />
-                            </StackPanel>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <!-- Links: Dein Lane-Plan -->
-                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                    <TextBlock Text="LEVEL 1–3" FontSize="10" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2" />
-                                    <TextBlock Text="{Binding Briefing.LaneFocus.EarlyPlan}"
-                                               FontSize="12.5"
-                                               FontWeight="Bold"
-                                               Foreground="#F8FAFC"
-                                               TextWrapping="Wrap"
-                                               Margin="0,0,0,6" />
-                                    <TextBlock Text="TRADES" FontSize="10" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,2" />
-                                    <TextBlock Text="{Binding Briefing.LaneFocus.TradingPattern}"
-                                               FontSize="11.5"
-                                               Foreground="#CBD5E1"
-                                               TextWrapping="Wrap" />
-                                </StackPanel>
-
-                                <!-- Rechts: Gegner-Gefahr -->
-                                <Border Grid.Column="1"
-                                        BorderBrush="#25303C"
-                                        BorderThickness="1,0,0,0"
-                                        Padding="12,0,0,0">
-                                    <StackPanel>
-                                        <TextBlock Text="GEGNER-GEFAHR" FontSize="10" FontWeight="Bold" Foreground="#F87171" Margin="0,0,0,2" />
-                                        <TextBlock Text="{Binding Briefing.LaneFocus.EnemyThreat}"
-                                                   FontSize="12.5"
-                                                   FontWeight="Bold"
-                                                   Foreground="#F8FAFC"
-                                                   TextWrapping="Wrap"
-                                                   Margin="0,0,0,6" />
-                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                                            <Border Width="16" Height="16" CornerRadius="3" BorderBrush="#EF4444" BorderThickness="1" Background="#1E293B" ClipToBounds="True" Margin="0,0,5,0"
-                                                    Visibility="{Binding Briefing.LaneFocus.EnemyJunglerIcon, Converter={StaticResource StrToVis}}">
-                                                <Image Source="{Binding Briefing.LaneFocus.EnemyJunglerIcon, Converter={StaticResource PathToImg}}" Stretch="UniformToFill" />
-                                            </Border>
-                                            <TextBlock Text="{Binding Briefing.LaneFocus.EnemyJungler, StringFormat='GEGNER-JUNGLER · {0}'}"
-                                                       FontSize="10" FontWeight="Bold" Foreground="#F87171" VerticalAlignment="Center" />
-                                        </StackPanel>
-                                        <TextBlock Text="{Binding Briefing.LaneFocus.JungleNote}"
-                                                   FontSize="11.5"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="#FDE68A"
-                                                   TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-
-                            <Border Background="#111820"
-                                    BorderBrush="#25303C"
-                                    BorderThickness="1"
-                                    CornerRadius="6"
-                                    Padding="9,6"
-                                    Margin="0,8,0,0"
-                                    Visibility="{Binding Briefing.LaneFocus.TeamplayNote, Converter={StaticResource StrToVis}}">
-                                <DockPanel>
-                                    <TextBlock DockPanel.Dock="Left"
-                                               Text="TEAMPLAY"
-                                               FontSize="9.5"
-                                               FontWeight="Bold"
-                                               Foreground="#38BDF8"
-                                               VerticalAlignment="Center"
-                                               Margin="0,0,8,0" />
-                                    <TextBlock Text="{Binding Briefing.LaneFocus.TeamplayNote}"
-                                               FontSize="11.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="#F8FAFC"
-                                               TextWrapping="Wrap"
-                                               VerticalAlignment="Center" />
-                                </DockPanel>
-                            </Border>
-                        </StackPanel>
-                    </Border>
                 </Grid>
 
-                <!-- 3. Taktik-Hauptbereich (2x2-Symmetrie): Links Card 3 Lane & Gank-Prio | Rechts Card 4 Builds & Power-Spikes -->
-                <Grid Grid.Row="1" Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.05*" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="1.1*" />
-                    </Grid.ColumnDefinitions>
+                <!-- 3. Lane & Gank-Prio (3 Spalten: Gank-Prio + Icons/Druck + Strategie & Gank-Plan) -->
+                <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="156" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="3 · LANE &amp; GANK-PRIO" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Grid.Column="1" Text="MATCHUP &amp; DRUCK" Style="{StaticResource SectionTitle}" />
+                            <TextBlock Grid.Column="2" Text="STRATEGIE &amp; GANK-PLAN" Style="{StaticResource SectionTitle}" Margin="10,0,0,0" />
+                        </Grid>
 
-                    <!-- Links: 3. Lane & Gank-Prio (3 Spalten: Gank-Prio + Icons/Druck + Strategie & Gank-Plan) -->
-                    <Border Grid.Column="0" Style="{StaticResource CardBorder}"
-                            Visibility="{Binding Briefing.IsOffRole, Converter={StaticResource InvertBoolToVis}}">
-                        <StackPanel>
-                            <Grid Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="130" />
-                                    <ColumnDefinition Width="156" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="3 · LANE &amp; GANK-PRIO" Style="{StaticResource SectionTitle}" />
-                                <TextBlock Grid.Column="1" Text="MATCHUP &amp; DRUCK" Style="{StaticResource SectionTitle}" />
-                                <TextBlock Grid.Column="2" Text="STRATEGIE &amp; GANK-PLAN" Style="{StaticResource SectionTitle}" Margin="10,0,0,0" />
-                            </Grid>
+                        <ItemsControl ItemsSource="{Binding Briefing.LaneTriage}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#121820"
+                                            BorderBrush="#222C38"
+                                            BorderThickness="1"
+                                            CornerRadius="7"
+                                            Padding="10,9"
+                                            Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="156" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
 
-                            <ItemsControl ItemsSource="{Binding Briefing.LaneTriage}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="#121820"
-                                                BorderBrush="#222C38"
-                                                BorderThickness="1"
-                                                CornerRadius="7"
-                                                Padding="10,9"
-                                                Margin="0,0,0,8">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="120" />
-                                                    <ColumnDefinition Width="156" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <!-- Lane + Explicit Gank Priority Badge -->
-                                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Lane}"
-                                                               Width="34"
-                                                               FontSize="12.5"
-                                                               FontWeight="Bold"
-                                                               Foreground="#E2E8F0"
-                                                               VerticalAlignment="Center" />
-                                                    <Border Background="{Binding GankPriorityLabel, Converter={StaticResource BadgeBg}}"
-                                                            CornerRadius="4"
-                                                            Padding="7,2.5"
-                                                            VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding GankPriorityLabel}"
-                                                                   FontSize="10"
-                                                                   FontWeight="Bold"
-                                                                   Foreground="{Binding GankPriorityLabel, Converter={StaticResource BadgeFg}}" />
-                                                    </Border>
-                                                </StackPanel>
-
-                                                <!-- Champion Portraits + Lane Push Pressure Pill -->
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" ToolTip="{Binding MatchupChampionsLabel}">
-                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
-                                                        <ItemsControl ItemsSource="{Binding AllyIcons}">
-                                                            <ItemsControl.ItemsPanel>
-                                                                <ItemsPanelTemplate>
-                                                                    <StackPanel Orientation="Horizontal" />
-                                                                </ItemsPanelTemplate>
-                                                            </ItemsControl.ItemsPanel>
-                                                            <ItemsControl.ItemTemplate>
-                                                                <DataTemplate>
-                                                                    <Border Width="26" Height="26" CornerRadius="5" BorderBrush="#38BDF8" BorderThickness="1.5" Background="#1E293B" ClipToBounds="True" Margin="0,0,3,0">
-                                                                        <Image Source="{Binding Converter={StaticResource PathToImg}}" Stretch="UniformToFill" />
-                                                                    </Border>
-                                                                </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                        </ItemsControl>
-
-                                                        <TextBlock Text="vs"
-                                                                   FontSize="10"
-                                                                   FontWeight="Bold"
-                                                                   Foreground="#64748B"
-                                                                   VerticalAlignment="Center"
-                                                                   Margin="3,0,5,0" />
-
-                                                        <ItemsControl ItemsSource="{Binding EnemyIcons}">
-                                                            <ItemsControl.ItemsPanel>
-                                                                <ItemsPanelTemplate>
-                                                                    <StackPanel Orientation="Horizontal" />
-                                                                </ItemsPanelTemplate>
-                                                            </ItemsControl.ItemsPanel>
-                                                            <ItemsControl.ItemTemplate>
-                                                                <DataTemplate>
-                                                                    <Border Width="26" Height="26" CornerRadius="5" BorderBrush="#EF4444" BorderThickness="1.5" Background="#1E293B" ClipToBounds="True" Margin="0,0,3,0">
-                                                                        <Image Source="{Binding Converter={StaticResource PathToImg}}" Stretch="UniformToFill" />
-                                                                    </Border>
-                                                                </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                        </ItemsControl>
-                                                    </StackPanel>
-
-                                                    <Border Background="{Binding LanePressure, Converter={StaticResource BadgeBg}}"
-                                                            CornerRadius="4"
-                                                            Padding="6,2"
-                                                            HorizontalAlignment="Left">
-                                                        <TextBlock Text="{Binding LanePressure}"
-                                                                   FontSize="9.5"
-                                                                   FontWeight="Bold"
-                                                                   Foreground="{Binding LanePressure, Converter={StaticResource BadgeFg}}" />
-                                                    </Border>
-                                                </StackPanel>
-
-                                                <!-- Streamlined Strategy & Gank Plan -->
-                                                <Border Grid.Column="2"
-                                                        BorderBrush="#25303C"
-                                                        BorderThickness="1,0,0,0"
-                                                        Padding="10,0,0,0"
-                                                        VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Note}"
-                                                               FontSize="12.5"
-                                                               FontWeight="SemiBold"
-                                                               Foreground="#F1F5F9"
-                                                               TextWrapping="Wrap" />
-                                                </Border>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Links (nur Off-Role): Worauf du in deiner Lane achten solltest -->
-                    <Border Grid.Column="0" Style="{StaticResource CardBorder}"
-                            Visibility="{Binding Briefing.IsOffRole, Converter={StaticResource BoolToVis}}">
-                        <StackPanel>
-                            <TextBlock Text="3 · WORAUF DU ACHTEN SOLLTEST" Style="{StaticResource SectionTitle}" Margin="0,0,0,10" />
-                            <ItemsControl ItemsSource="{Binding Briefing.LaneFocus.WatchPoints}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="#121820"
-                                                BorderBrush="#222C38"
-                                                BorderThickness="1"
-                                                CornerRadius="7"
-                                                Padding="10,9"
-                                                Margin="0,0,0,8">
-                                            <DockPanel>
-                                                <TextBlock DockPanel.Dock="Left"
-                                                           Text="▸"
-                                                           FontSize="13"
+                                            <!-- Lane + Explicit Gank Priority Badge -->
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Lane}"
+                                                           Width="34"
+                                                           FontSize="12.5"
                                                            FontWeight="Bold"
-                                                           Foreground="#38BDF8"
-                                                           VerticalAlignment="Center"
-                                                           Margin="0,0,8,0" />
-                                                <TextBlock Text="{Binding}"
+                                                           Foreground="#E2E8F0"
+                                                           VerticalAlignment="Center" />
+                                                <Border Background="{Binding GankPriorityLabel, Converter={StaticResource BadgeBg}}"
+                                                        CornerRadius="4"
+                                                        Padding="7,2.5"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding GankPriorityLabel}"
+                                                               FontSize="10"
+                                                               FontWeight="Bold"
+                                                               Foreground="{Binding GankPriorityLabel, Converter={StaticResource BadgeFg}}" />
+                                                </Border>
+                                            </StackPanel>
+
+                                            <!-- Champion Portraits + Lane Push Pressure Pill -->
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" ToolTip="{Binding MatchupChampionsLabel}">
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                                    <ItemsControl ItemsSource="{Binding AllyIcons}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Horizontal" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Width="26" Height="26" CornerRadius="5" BorderBrush="#38BDF8" BorderThickness="1.5" Background="#1E293B" ClipToBounds="True" Margin="0,0,3,0">
+                                                                    <Image Source="{Binding Converter={StaticResource PathToImg}}" Stretch="UniformToFill" />
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+
+                                                    <TextBlock Text="vs"
+                                                               FontSize="10"
+                                                               FontWeight="Bold"
+                                                               Foreground="#64748B"
+                                                               VerticalAlignment="Center"
+                                                               Margin="3,0,5,0" />
+
+                                                    <ItemsControl ItemsSource="{Binding EnemyIcons}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Horizontal" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Width="26" Height="26" CornerRadius="5" BorderBrush="#EF4444" BorderThickness="1.5" Background="#1E293B" ClipToBounds="True" Margin="0,0,3,0">
+                                                                    <Image Source="{Binding Converter={StaticResource PathToImg}}" Stretch="UniformToFill" />
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+
+                                                <Border Background="{Binding LanePressure, Converter={StaticResource BadgeBg}}"
+                                                        CornerRadius="4"
+                                                        Padding="6,2"
+                                                        HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding LanePressure}"
+                                                               FontSize="9.5"
+                                                               FontWeight="Bold"
+                                                               Foreground="{Binding LanePressure, Converter={StaticResource BadgeFg}}" />
+                                                </Border>
+                                            </StackPanel>
+
+                                            <!-- Streamlined Strategy & Gank Plan -->
+                                            <Border Grid.Column="2"
+                                                    BorderBrush="#25303C"
+                                                    BorderThickness="1,0,0,0"
+                                                    Padding="10,0,0,0"
+                                                    VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Note}"
                                                            FontSize="12.5"
                                                            FontWeight="SemiBold"
                                                            Foreground="#F1F5F9"
-                                                           TextWrapping="Wrap"
-                                                           VerticalAlignment="Center" />
-                                            </DockPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock Text="Off-Role-Modus: Kein Jungle-Pathing – Fokus auf deine Lane."
-                                       FontSize="10.5"
-                                       Foreground="#64748B"
-                                       Margin="2,2,0,0" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Rechts: 4. Builds & Power-Spikes (volle Höhe) -->
-                    <Border Grid.Column="2" Style="{StaticResource CardBorder}">
-                        <StackPanel>
-                            <DockPanel Margin="0,0,0,8">
-                                <TextBlock Text="4 · BUILDS &amp; POWER-SPIKES" Style="{StaticResource SectionTitle}" VerticalAlignment="Center" />
-                                <Border DockPanel.Dock="Right"
-                                        HorizontalAlignment="Right"
-                                        Background="{Binding Briefing.ChampionStance.StanceBadge, Converter={StaticResource BadgeBg}}"
-                                        CornerRadius="5"
-                                        Padding="10,4">
-                                    <TextBlock Text="{Binding Briefing.ChampionStance.StanceBadge}"
-                                               FontSize="11.5"
-                                               FontWeight="Bold"
-                                               Foreground="{Binding Briefing.ChampionStance.StanceBadge, Converter={StaticResource BadgeFg}}" />
-                                </Border>
-                            </DockPanel>
-
-                            <!-- Build / Item-Set Selector Chips (mit Keystone-Icon) -->
-                            <ItemsControl ItemsSource="{Binding BuildOptions}"
-                                          Visibility="{Binding HasBuildOptions, Converter={StaticResource BoolToVis}}"
-                                          Margin="0,0,0,4">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button Command="{Binding DataContext.SelectBuildCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource BuildChipButton}">
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Image Source="{Binding KeystoneIconPath, Converter={StaticResource PathToImg}}"
-                                                       Visibility="{Binding KeystoneIconPath, Converter={StaticResource StrToVis}}"
-                                                       Width="18" Height="18"
-                                                       RenderOptions.BitmapScalingMode="HighQuality"
-                                                       Margin="0,0,5,0" />
-                                                <TextBlock Text="★ "
-                                                           Visibility="{Binding IsRecommended, Converter={StaticResource BoolToVis}}"
-                                                           FontSize="11.5"
-                                                           FontWeight="Bold"
-                                                           Foreground="#22C55E"
-                                                           VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding Name}"
-                                                           FontSize="11.5"
-                                                           FontWeight="Bold"
-                                                           Foreground="#F8FAFC"
-                                                           VerticalAlignment="Center" />
-                                            </StackPanel>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-
-                            <!-- Selected Build Card (Icon-First: Runen-Icons + Core-Item-Icons + Build Spike Note) -->
-                            <Border Background="#111820"
-                                    BorderBrush="#25303C"
-                                    BorderThickness="1"
-                                    CornerRadius="7"
-                                    Padding="10,9"
-                                    Margin="0,0,0,8"
-                                    Visibility="{Binding HasBuildOptions, Converter={StaticResource BoolToVis}}">
-                                <StackPanel>
-                                    <DockPanel Margin="0,0,0,7">
-                                        <TextBlock Text="{Binding SelectedBuildOption.SourceTag}"
-                                                   FontSize="10"
-                                                   FontWeight="Bold"
-                                                   Foreground="#38BDF8" />
-                                        <TextBlock DockPanel.Dock="Right"
-                                                   HorizontalAlignment="Right"
-                                                   Text="★ EMPFOHLEN"
-                                                   Visibility="{Binding SelectedBuildOption.IsRecommended, Converter={StaticResource BoolToVis}}"
-                                                   FontSize="10"
-                                                   FontWeight="Bold"
-                                                   Foreground="#22C55E" />
-                                    </DockPanel>
-
-                                    <!-- Runen-Icons Row -->
-                                    <DockPanel Margin="0,0,0,8">
-                                        <TextBlock DockPanel.Dock="Left"
-                                                   Text="RUNEN"
-                                                   Width="52"
-                                                   FontSize="10"
-                                                   FontWeight="Bold"
-                                                   Foreground="#64748B"
-                                                   VerticalAlignment="Center" />
-                                        <ItemsControl ItemsSource="{Binding SelectedBuildOption.RuneIcons}">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <StackPanel Orientation="Horizontal" />
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Border Width="28" Height="28"
-                                                            CornerRadius="14"
-                                                            BorderBrush="#C89B3C"
-                                                            BorderThickness="1.5"
-                                                            Background="#0F1419"
-                                                            ToolTip="{Binding Name}"
-                                                            Margin="0,0,6,0"
-                                                            Padding="2">
-                                                        <Image Source="{Binding IconPath, Converter={StaticResource PathToImg}}"
-                                                               Stretch="Uniform"
-                                                               RenderOptions.BitmapScalingMode="HighQuality" />
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </DockPanel>
-
-                                    <!-- Core-Item-Icons Row -->
-                                    <DockPanel Margin="0,0,0,6"
-                                               Visibility="{Binding SelectedBuildOption.HasItemIcons, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock DockPanel.Dock="Left"
-                                                   Text="ITEMS"
-                                                   Width="52"
-                                                   FontSize="10"
-                                                   FontWeight="Bold"
-                                                   Foreground="#64748B"
-                                                   VerticalAlignment="Center" />
-                                        <ItemsControl ItemsSource="{Binding SelectedBuildOption.ItemIcons}">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <StackPanel Orientation="Horizontal" />
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Border Width="36" Height="36"
-                                                            CornerRadius="6"
-                                                            BorderBrush="#334155"
-                                                            BorderThickness="1.5"
-                                                            Background="#182028"
-                                                            ToolTip="{Binding Name}"
-                                                            ClipToBounds="True"
-                                                            Margin="0,0,6,0">
-                                                        <Image Source="{Binding IconPath, Converter={StaticResource PathToImg}}"
-                                                               Stretch="UniformToFill"
-                                                               RenderOptions.BitmapScalingMode="HighQuality" />
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </DockPanel>
-
-                                    <TextBlock Text="{Binding SelectedBuildOption.WhenToPick}"
-                                               FontSize="11.5"
-                                               Foreground="#94A3B8"
-                                               TextWrapping="Wrap" />
-
-                                    <TextBlock Text="{Binding SelectedBuildOption.PowerSpikeNote}"
-                                               Visibility="{Binding SelectedBuildOption.PowerSpikeNote, Converter={StaticResource StrToVis}}"
-                                               FontSize="11.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="#7DD3FC"
-                                               TextWrapping="Wrap"
-                                               Margin="0,3,0,0" />
-
-                                    <!-- Live LCU-Abgleich (Client Item-Sets & Runen vs. dieses U.GG-Build) -->
-                                    <Border Background="#0F1419"
-                                            BorderBrush="#25303C"
-                                            BorderThickness="1"
-                                            CornerRadius="5"
-                                            Padding="8,5"
-                                            Margin="0,7,0,0"
-                                            Visibility="{Binding SelectedBuildOption.LcuSyncSummary, Converter={StaticResource StrToVis}}">
-                                        <DockPanel>
-                                            <Border DockPanel.Dock="Left"
-                                                    Background="{Binding SelectedBuildOption.LcuSyncBadge, Converter={StaticResource BadgeBg}}"
-                                                    CornerRadius="4"
-                                                    Padding="6,2"
-                                                    Margin="0,0,8,0"
-                                                    VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding SelectedBuildOption.LcuSyncBadge}"
-                                                           FontSize="9.5"
-                                                           FontWeight="Bold"
-                                                           Foreground="{Binding SelectedBuildOption.LcuSyncBadge, Converter={StaticResource BadgeFg}}" />
+                                                           TextWrapping="Wrap" />
                                             </Border>
-                                            <TextBlock Text="{Binding SelectedBuildOption.LcuSyncSummary}"
-                                                       FontSize="11"
-                                                       Foreground="#CBD5E1"
-                                                       TextWrapping="Wrap"
-                                                       VerticalAlignment="Center" />
-                                        </DockPanel>
+                                        </Grid>
                                     </Border>
-                                </StackPanel>
-                            </Border>
-
-                            <!-- Kompakter Runen-Hinweis, wenn keine Pool-/LCU-/Meta-Build-Karten vorliegen (z. B. Off-Role offline) -->
-                            <Border Background="#111820"
-                                    BorderBrush="#25303C"
-                                    BorderThickness="1"
-                                    CornerRadius="7"
-                                    Padding="10,6"
-                                    Margin="0,0,0,8"
-                                    Visibility="{Binding HasBuildOptions, Converter={StaticResource InvertBoolToVis}}">
-                                <DockPanel Visibility="{Binding Briefing.ChampionStance.RecommendedRunePage, Converter={StaticResource StrToVis}}">
-                                    <TextBlock DockPanel.Dock="Left"
-                                               Text="RUNEN"
-                                               FontSize="9.5"
-                                               FontWeight="Bold"
-                                               Foreground="#C89B3C"
-                                               VerticalAlignment="Center"
-                                               Margin="0,0,8,0" />
-                                    <TextBlock Text="{Binding Briefing.ChampionStance.RecommendedRunePage}"
-                                               FontSize="11.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="#F8FAFC"
-                                               TextWrapping="Wrap"
-                                               VerticalAlignment="Center" />
-                                </DockPanel>
-                            </Border>
-
-                            <!-- Matchup Value & Power-Spikes (dynamisch für das ★ empfohlene Build) -->
-                            <TextBlock Text="{Binding Briefing.ChampionStance.RecommendedBuildName, StringFormat='MATCHUP-VALUE · ★ {0}'}"
-                                       Visibility="{Binding Briefing.ChampionStance.RecommendedBuildName, Converter={StaticResource StrToVis}}"
-                                       FontSize="10"
-                                       FontWeight="Bold"
-                                       Foreground="#22C55E"
-                                       Margin="0,0,0,5" />
-
-                            <Border Background="#111820"
-                                    BorderBrush="#1F3A2E"
-                                    BorderThickness="1"
-                                    CornerRadius="7"
-                                    Padding="10,7"
-                                    Margin="0,0,0,6">
-                                <StackPanel>
-                                    <TextBlock Text="POWER-SPIKE / SWEET SPOT"
-                                               FontSize="10"
-                                               FontWeight="Bold"
-                                               Foreground="#22C55E"
-                                               Margin="0,0,0,2" />
-                                    <TextBlock Text="{Binding Briefing.ChampionStance.PowerSpikeWindow}"
-                                               FontSize="12"
-                                               FontWeight="SemiBold"
-                                               Foreground="#F8FAFC"
-                                               TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <Border Background="#111820"
-                                    BorderBrush="#3D2D16"
-                                    BorderThickness="1"
-                                    CornerRadius="7"
-                                    Padding="10,7"
-                                    Margin="0,0,0,8">
-                                <StackPanel>
-                                    <TextBlock Text="SCHWER BIS / VORSICHT"
-                                               FontSize="10"
-                                               FontWeight="Bold"
-                                               Foreground="#F59E0B"
-                                               Margin="0,0,0,2" />
-                                    <TextBlock Text="{Binding Briefing.ChampionStance.WeakUntilNote}"
-                                               FontSize="12"
-                                               FontWeight="SemiBold"
-                                               Foreground="#FDE68A"
-                                               TextWrapping="Wrap" />
-                                </StackPanel>
-                            </Border>
-
-                            <TextBlock Text="KERN- &amp; ZWISCHEN-ITEMS (VALUE)"
-                                       FontSize="10"
-                                       FontWeight="Bold"
-                                       Foreground="#38BDF8"
-                                       Margin="0,0,0,5" />
-                            <ItemsControl ItemsSource="{Binding Briefing.ChampionStance.KeyComponents}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="#111820"
-                                                BorderBrush="#2B4058"
-                                                BorderThickness="1"
-                                                CornerRadius="12"
-                                                Padding="10,4"
-                                                Margin="0,0,6,6">
-                                            <TextBlock Text="{Binding}"
-                                                       FontSize="11.5"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="#7DD3FC" />
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-                </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
 
                 <!-- 4. Unterer Warnstreifen (RED FLAG) -->
                 <Border Grid.Row="2"

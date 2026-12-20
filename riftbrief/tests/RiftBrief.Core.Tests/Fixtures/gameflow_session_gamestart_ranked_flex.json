@@ -1,0 +1,361 @@
+{
+    "gameClient":  {
+                       "observerServerIp":  "",
+                       "observerServerPort":  0,
+                       "running":  true,
+                       "serverIp":  "0.0.0.0",
+                       "serverPort":  7048,
+                       "visible":  false
+                   },
+    "gameData":  {
+                     "gameId":  9999999999,
+                     "gameName":  "",
+                     "isCustomGame":  false,
+                     "password":  "",
+                     "playerChampionSelections":  [
+                                                      {
+                                                          "championId":  105,
+                                                          "puuid":  "anon-puuid-01",
+                                                          "selectedSkinIndex":  9,
+                                                          "spell1Id":  3,
+                                                          "spell2Id":  4
+                                                      },
+                                                      {
+                                                          "championId":  136,
+                                                          "puuid":  "anon-puuid-02",
+                                                          "selectedSkinIndex":  35,
+                                                          "spell1Id":  4,
+                                                          "spell2Id":  12
+                                                      },
+                                                      {
+                                                          "championId":  98,
+                                                          "puuid":  "anon-puuid-03",
+                                                          "selectedSkinIndex":  47,
+                                                          "spell1Id":  14,
+                                                          "spell2Id":  4
+                                                      },
+                                                      {
+                                                          "championId":  96,
+                                                          "puuid":  "anon-puuid-04",
+                                                          "selectedSkinIndex":  0,
+                                                          "spell1Id":  4,
+                                                          "spell2Id":  21
+                                                      },
+                                                      {
+                                                          "championId":  106,
+                                                          "puuid":  "anon-puuid-05",
+                                                          "selectedSkinIndex":  9,
+                                                          "spell1Id":  4,
+                                                          "spell2Id":  11
+                                                      },
+                                                      {
+                                                          "championId":  901,
+                                                          "puuid":  "anon-puuid-06",
+                                                          "selectedSkinIndex":  19,
+                                                          "spell1Id":  4,
+                                                          "spell2Id":  21
+                                                      },
+                                                      {
+                                                          "championId":  113,
+                                                          "puuid":  "anon-puuid-07",
+                                                          "selectedSkinIndex":  15,
+                                                          "spell1Id":  4,
+                                                          "spell2Id":  11
+                                                      },
+                                                      {
+                                                          "championId":  78,
+                                                          "puuid":  "anon-puuid-08",
+                                                          "selectedSkinIndex":  0,
+                                                          "spell1Id":  4,
+                                                          "spell2Id":  14
+                                                      },
+                                                      {
+                                                          "championId":  8,
+                                                          "puuid":  "anon-puuid-09",
+                                                          "selectedSkinIndex":  9,
+                                                          "spell1Id":  4,
+                                                          "spell2Id":  6
+                                                      },
+                                                      {
+                                                          "championId":  59,
+                                                          "puuid":  "anon-puuid-10",
+                                                          "selectedSkinIndex":  55,
+                                                          "spell1Id":  12,
+                                                          "spell2Id":  4
+                                                      }
+                                                  ],
+                     "queue":  {
+                                   "allowablePremadeSizes":  [
+                                                                 1,
+                                                                 2,
+                                                                 3,
+                                                                 5
+                                                             ],
+                                   "areFreeChampionsAllowed":  true,
+                                   "assetMutator":  "",
+                                   "category":  "PvP",
+                                   "championsRequiredToPlay":  16,
+                                   "description":  "Ranked Flex",
+                                   "detailedDescription":  "",
+                                   "gameMode":  "CLASSIC",
+                                   "gameTypeConfig":  {
+                                                          "advancedLearningQuests":  false,
+                                                          "allowTrades":  false,
+                                                          "banMode":  "",
+                                                          "banTimerDuration":  0,
+                                                          "battleBoost":  false,
+                                                          "crossTeamChampionPool":  false,
+                                                          "deathMatch":  false,
+                                                          "doNotRemove":  false,
+                                                          "duplicatePick":  false,
+                                                          "exclusivePick":  false,
+                                                          "id":  18,
+                                                          "learningQuests":  false,
+                                                          "mainPickTimerDuration":  0,
+                                                          "maxAllowableBans":  0,
+                                                          "name":  "",
+                                                          "onboardCoopBeginner":  false,
+                                                          "pickMode":  "",
+                                                          "postPickTimerDuration":  0,
+                                                          "reroll":  false,
+                                                          "teamChampionPool":  false
+                                                      },
+                                   "id":  440,
+                                   "isBotHonoringAllowed":  false,
+                                   "isCustom":  false,
+                                   "isRanked":  true,
+                                   "isTeamBuilderManaged":  true,
+                                   "lastToggledOffTime":  0,
+                                   "lastToggledOnTime":  0,
+                                   "mapId":  11,
+                                   "maximumParticipantListSize":  5,
+                                   "minLevel":  30,
+                                   "minimumParticipantListSize":  0,
+                                   "name":  "Ranked Flex",
+                                   "numPlayersPerTeam":  5,
+                                   "pickMode":  "TeamBuilderDraftPickStrategy",
+                                   "queueAvailability":  "Available",
+                                   "queueRewards":  {
+                                                        "isChampionPointsEnabled":  true,
+                                                        "isIpEnabled":  true,
+                                                        "isXpEnabled":  true,
+                                                        "partySizeIpRewards":  [
+
+                                                                               ]
+                                                    },
+                                   "removalFromGameAllowed":  false,
+                                   "removalFromGameDelayMinutes":  0,
+                                   "shortName":  "Ranked Flex",
+                                   "showPositionSelector":  true,
+                                   "spectatorEnabled":  true,
+                                   "type":  "RANKED_FLEX_SR"
+                               },
+                     "spectatorKey":  "REDACTED",
+                     "spectatorsAllowed":  false,
+                     "teamOne":  [
+                                     {
+                                         "championId":  136,
+                                         "lastSelectedSkinIndex":  0,
+                                         "profileIconId":  4791,
+                                         "puuid":  "anon-puuid-02",
+                                         "selectedPosition":  "MIDDLE",
+                                         "selectedRole":  "MIDDLE.PRIMARY.MIDDLE.JUNGLE",
+                                         "summonerId":  100001,
+                                         "summonerInternalName":  "",
+                                         "summonerName":  "",
+                                         "teamOwner":  false,
+                                         "teamParticipantId":  2
+                                     },
+                                     {
+                                         "championId":  106,
+                                         "lastSelectedSkinIndex":  0,
+                                         "profileIconId":  6760,
+                                         "puuid":  "anon-puuid-05",
+                                         "selectedPosition":  "JUNGLE",
+                                         "selectedRole":  "JUNGLE.PRIMARY.JUNGLE.BOTTOM",
+                                         "summonerId":  100002,
+                                         "summonerInternalName":  "",
+                                         "summonerName":  "",
+                                         "teamOwner":  false,
+                                         "teamParticipantId":  3
+                                     },
+                                     {
+                                         "championId":  98,
+                                         "lastSelectedSkinIndex":  0,
+                                         "profileIconId":  5076,
+                                         "puuid":  "anon-puuid-03",
+                                         "selectedPosition":  "TOP",
+                                         "selectedRole":  "TOP.PRIMARY.TOP.FILL",
+                                         "summonerId":  100003,
+                                         "summonerInternalName":  "",
+                                         "summonerName":  "",
+                                         "teamOwner":  false,
+                                         "teamParticipantId":  2
+                                     },
+                                     {
+                                         "championId":  96,
+                                         "lastSelectedSkinIndex":  0,
+                                         "profileIconId":  6777,
+                                         "puuid":  "anon-puuid-04",
+                                         "selectedPosition":  "BOTTOM",
+                                         "selectedRole":  "BOTTOM.PRIMARY.BOTTOM.FILL.FILL",
+                                         "summonerId":  100004,
+                                         "summonerInternalName":  "",
+                                         "summonerName":  "",
+                                         "teamOwner":  false,
+                                         "teamParticipantId":  2
+                                     },
+                                     {
+                                         "championId":  105,
+                                         "lastSelectedSkinIndex":  0,
+                                         "profileIconId":  3582,
+                                         "puuid":  "anon-puuid-01",
+                                         "selectedPosition":  "UTILITY",
+                                         "selectedRole":  "UTILITY.PRIMARY.UTILITY.BOTTOM.FILL",
+                                         "summonerId":  100005,
+                                         "summonerInternalName":  "",
+                                         "summonerName":  "",
+                                         "teamOwner":  false,
+                                         "teamParticipantId":  1
+                                     }
+                                 ],
+                     "teamTwo":  [
+                                     {
+                                         "championId":  901,
+                                         "lastSelectedSkinIndex":  0,
+                                         "profileIconId":  1386,
+                                         "puuid":  "anon-puuid-06",
+                                         "selectedPosition":  "BOTTOM",
+                                         "selectedRole":  "BOTTOM.PRIMARY.BOTTOM.UTILITY.FILL",
+                                         "summonerId":  100006,
+                                         "summonerInternalName":  "",
+                                         "summonerName":  "",
+                                         "teamOwner":  false,
+                                         "teamParticipantId":  4
+                                     },
+                                     {
+                                         "championId":  78,
+                                         "lastSelectedSkinIndex":  0,
+                                         "profileIconId":  7343,
+                                         "puuid":  "anon-puuid-08",
+                                         "selectedPosition":  "UTILITY",
+                                         "selectedRole":  "UTILITY.PRIMARY.UTILITY.MIDDLE.FILL",
+                                         "summonerId":  100007,
+                                         "summonerInternalName":  "",
+                                         "summonerName":  "",
+                                         "teamOwner":  false,
+                                         "teamParticipantId":  4
+                                     },
+                                     {
+                                         "championId":  113,
+                                         "lastSelectedSkinIndex":  0,
+                                         "profileIconId":  6709,
+                                         "puuid":  "anon-puuid-07",
+                                         "selectedPosition":  "JUNGLE",
+                                         "selectedRole":  "JUNGLE.PRIMARY.JUNGLE.UTILITY",
+                                         "summonerId":  100008,
+                                         "summonerInternalName":  "",
+                                         "summonerName":  "",
+                                         "teamOwner":  false,
+                                         "teamParticipantId":  4
+                                     },
+                                     {
+                                         "championId":  8,
+                                         "lastSelectedSkinIndex":  0,
+                                         "profileIconId":  7,
+                                         "puuid":  "anon-puuid-09",
+                                         "selectedPosition":  "TOP",
+                                         "selectedRole":  "TOP.PRIMARY.TOP.MIDDLE",
+                                         "summonerId":  100009,
+                                         "summonerInternalName":  "",
+                                         "summonerName":  "",
+                                         "teamOwner":  false,
+                                         "teamParticipantId":  5
+                                     },
+                                     {
+                                         "championId":  59,
+                                         "lastSelectedSkinIndex":  0,
+                                         "profileIconId":  1628,
+                                         "puuid":  "anon-puuid-10",
+                                         "selectedPosition":  "MIDDLE",
+                                         "selectedRole":  "MIDDLE.PRIMARY.MIDDLE.BOTTOM.FILL",
+                                         "summonerId":  100010,
+                                         "summonerInternalName":  "",
+                                         "summonerName":  "",
+                                         "teamOwner":  false,
+                                         "teamParticipantId":  6
+                                     }
+                                 ]
+                 },
+    "gameDodge":  {
+                      "dodgeIds":  [
+
+                                   ],
+                      "phase":  "None",
+                      "state":  "Invalid"
+                  },
+    "map":  {
+                "assets":  {
+                               "champ-select-background-sound":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Shared/sound/music-cs-blindpick-default.ogg",
+                               "champ-select-flyout-background":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/champ-select-flyout-background.jpg",
+                               "champ-select-planning-intro":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/champ-select-planning-intro.jpg",
+                               "game-select-icon-active":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/game-select-icon-active.png",
+                               "game-select-icon-active-video":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/video/game-select-icon-active.webm",
+                               "game-select-icon-default":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/game-select-icon-default.png",
+                               "game-select-icon-disabled":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/game-select-icon-disabled.png",
+                               "game-select-icon-hover":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/game-select-icon-hover.png",
+                               "game-select-icon-intro-video":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/video/game-select-icon-intro.webm",
+                               "gameflow-background":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/gameflow-background.jpg",
+                               "gameflow-background-dark":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/gameflow-background-dark.jpg",
+                               "gameselect-button-hover-sound":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Shared/sound/sfx-gameselect-button-hover.ogg",
+                               "icon-defeat":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/icon-defeat.png",
+                               "icon-defeat-v2":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/icon-defeat-v2.png",
+                               "icon-defeat-video":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/video/icon-defeat.webm",
+                               "icon-empty":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/icon-empty.png",
+                               "icon-hover":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/icon-hover.png",
+                               "icon-leaver":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/icon-leaver.png",
+                               "icon-leaver-v2":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/icon-leaver-v2.png",
+                               "icon-loss-forgiven-v2":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/icon-loss-forgiven-v2.png",
+                               "icon-v2":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/icon-v2.png",
+                               "icon-victory":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/icon-victory.png",
+                               "icon-victory-video":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/video/icon-victory.webm",
+                               "map-north":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/map-north.png",
+                               "map-south":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/map-south.png",
+                               "music-inqueue-loop-sound":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/sound/music-inqueue-loop-summonersrift.ogg",
+                               "parties-background":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/parties-background.jpg",
+                               "position-assignment-map-intro-north-video":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/video/map-north-intro.webm",
+                               "position-assignment-map-intro-south-video":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/video/map-south-intro.webm",
+                               "postgame-ambience-loop-sound":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/sound/sfx-ambience-loop-summonersrift.ogg",
+                               "ready-check-background":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/ready-check-background.png",
+                               "ready-check-background-sound":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/sound/sfx-readycheck-sr-portal.ogg",
+                               "sfx-ambience-pregame-loop-sound":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/sound/sfx-ambience-loop-summonersrift.ogg",
+                               "social-icon-leaver":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/social-icon-leaver.png",
+                               "social-icon-victory":  "lol-game-data/assets/content/src/LeagueClient/GameModeAssets/Classic_SRU/img/social-icon-victory.png",
+                               "tutorial-img":  "lol-game-data/assets/ASSETS/LeagueClient/GameModeAssets/Ranked/tutorial-modal-landscape.png"
+                           },
+                "categorizedContentBundles":  {
+
+                                              },
+                "description":  "The newest and most venerated battleground is known as Summoner\u0027s Rift. Traverse down one of three different paths in order to attack your enemy at their weakest point. Work with your allies to siege the enemy base and destroy their Nexus!",
+                "gameMode":  "CLASSIC",
+                "gameModeName":  "Summoner\u0027s Rift",
+                "gameModeShortName":  "Summoner\u0027s Rift",
+                "gameMutator":  "",
+                "id":  11,
+                "isRGM":  false,
+                "mapStringId":  "SR",
+                "name":  "Summoner\u0027s Rift",
+                "perPositionDisallowedSummonerSpells":  {
+
+                                                        },
+                "perPositionRequiredSummonerSpells":  {
+
+                                                      },
+                "platformId":  "",
+                "platformName":  "",
+                "properties":  {
+                                   "suppressRunesMasteriesPerks":  false
+                               }
+            },
+    "phase":  "InProgress"
+}

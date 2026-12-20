@@ -1,6 +1,5 @@
 using RiftBrief.Core.Config;
 using RiftBrief.Core.DataDragon;
-using RiftBrief.Core.Lcu;
 using RiftBrief.Core.Models;
 
 namespace RiftBrief.Core.Engine;
@@ -21,8 +20,7 @@ public sealed class DraftContextBuilder
     public DraftContextPayload Build(
         LcuSessionSnapshot snapshot,
         AppSettings? settings = null,
-        LcuPlayerLoadout? playerLoadout = null,
-        IReadOnlyList<LcuRunePageSummary>? metaRunes = null)
+        string? soloQueueRank = null)
     {
         var activeSettings = settings ?? _configLoader.LoadAppSettings();
         var championPool = _configLoader.LoadChampionPool();
@@ -30,7 +28,7 @@ public sealed class DraftContextBuilder
         var patchDelta = _configLoader.LoadPatchDelta(ConfigLoader.MaxPatchDeltaChars);
         var matchupMemory = _configLoader.LoadMatchupMemory();
 
-        return Build(snapshot, activeSettings, championPool, metaRules, patchDelta, matchupMemory, playerLoadout, metaRunes);
+        return Build(snapshot, activeSettings, championPool, metaRules, patchDelta, matchupMemory, soloQueueRank);
     }
 
     public DraftContextPayload Build(
@@ -40,8 +38,7 @@ public sealed class DraftContextBuilder
         MetaRulesConfig metaRules,
         string patchDelta,
         IReadOnlyList<MatchupMemoryEntry> matchupMemory,
-        LcuPlayerLoadout? playerLoadout = null,
-        IReadOnlyList<LcuRunePageSummary>? metaRunes = null)
+        string? soloQueueRank = null)
     {
         var allies = BuildTeamEntries(snapshot.MyTeam, snapshot.LocalPlayerCellId, metaRules);
         var enemies = BuildTeamEntries(snapshot.TheirTeam, localPlayerCellId: -1, metaRules);
@@ -88,8 +85,8 @@ public sealed class DraftContextBuilder
         {
             Patch = _dataDragon.CurrentPatch,
             Region = settings.Region,
-            MyElo = !string.IsNullOrWhiteSpace(playerLoadout?.SoloQueueRank)
-                ? playerLoadout.SoloQueueRank!
+            MyElo = !string.IsNullOrWhiteSpace(soloQueueRank)
+                ? soloQueueRank.Trim()
                 : (string.IsNullOrWhiteSpace(settings.DefaultSoloRank) ? "PLATINUM" : settings.DefaultSoloRank.Trim()),
             MyRole = myRole,
             MainRole = mainRole,
@@ -100,12 +97,7 @@ public sealed class DraftContextBuilder
             Enemies = enemies,
             ComputedFlags = computedFlags,
             PatchDeltaContext = cappedPatchDelta,
-            PersonalMatchupNotes = filteredNotes,
-            MyItemSets = playerLoadout?.ItemSets.ToList() ?? [],
-            MyRunePages = playerLoadout is not null
-                ? LcuLoadoutProvider.FilterPagesForChampion(playerLoadout.RunePages, myChampion).ToList()
-                : [],
-            MetaRuneRecommendations = metaRunes?.ToList() ?? []
+            PersonalMatchupNotes = filteredNotes
         };
     }
 

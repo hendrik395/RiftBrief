@@ -4,40 +4,6 @@
     {
       "name": "Volibear",
       "archetype": "Early/Mid Bruiser-Diver & Tower-Dive-Threat",
-      "stances": {
-        "aggressive": "Build 1 (U.GG Platin Main): Dusk and Dawn -> Mercury's Treads -> Navori Flickerblade + Lethal Tempo für maximales 1v1-, Clear- & W-Heal-Tempo",
-        "balanced": "Build 2 (U.GG Platin AP Burst): Statikk Shiv -> Sorcerer's Shoes -> Hextech Gunblade + Press the Attack für explosiven Burst & schnellen Clear",
-        "defensive": "Build 3 (Bruiser / Tank): Trinity Force -> Plated Steelcaps -> Sterak's Gage -> Spirit Visage + PtA gegen >= 3 Hard-CC oder fehlende Frontline"
-      },
-      "builds": [
-        {
-          "name": "Build 1: Dusk & Dawn Carry",
-          "stance": "AGGRESSIV",
-          "keystone": "Lethal Tempo",
-          "runes": ["Lethal Tempo", "Triumph", "Legend: Haste", "Last Stand", "Magical Footwear", "Jack Of All Trades"],
-          "core_items": ["Dusk and Dawn", "Mercury's Treads", "Navori Flickerblade", "Spirit Visage", "Dead Man's Plate"],
-          "when_to_pick": "U.GG Platin Main (Q→W→E · 52.5% WR Core): Standard-Setup für maximales 1v1-, Clear- & W-Heal-Tempo.",
-          "power_spike_note": "Massiver 2-Item-Sweet-Spot ab Dusk & Dawn + Navori Flickerblade (permanente W-Resets); ab Spirit Visage kaum zu bursten."
-        },
-        {
-          "name": "Build 2: AP Burst (U.GG)",
-          "stance": "AUSGEWOGEN",
-          "keystone": "Press the Attack",
-          "runes": ["Press the Attack", "Triumph", "Legend: Haste", "Last Stand", "Celerity", "Waterwalking"],
-          "core_items": ["Statikk Shiv", "Sorcerer's Shoes", "Hextech Gunblade", "Spirit Visage", "Shadowflame"],
-          "when_to_pick": "U.GG Platin AP (Q→W→E): Explosiver Hybrid-Burst & hohes Tempo gegen squishy Comps.",
-          "power_spike_note": "Clear-/Tempo-Spike ab Statikk Shiv + Sorc Shoes; ab Hextech Gunblade heftiger Q-E-Burst + Omnivamp (bis 1. Item fragiler)."
-        },
-        {
-          "name": "Build 3: Bruiser / Tank",
-          "stance": "DEFENSIV",
-          "keystone": "Press the Attack",
-          "runes": ["Press the Attack", "Triumph", "Legend: Haste", "Last Stand", "Celerity", "Waterwalking"],
-          "core_items": ["Trinity Force", "Plated Steelcaps", "Sterak's Gage", "Spirit Visage", "Thornmail"],
-          "when_to_pick": "Defensiv-Option bei >= 3 Hard-CC, starkem Kiting oder fehlender Team-Frontline.",
-          "power_spike_note": "Stabiler 1-Item-Spike ab Trinity Force; ab Sterak's Gage sicherer 5v5-Frontline-Engage."
-        }
-      ],
       "strengths": [
         "Starkes Level-3/4-1v1",
         "Level-6-Tower-Dives durch R",

@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using Moq;
 using RiftBrief.Core.Config;
 using RiftBrief.Core.DataDragon;
 using RiftBrief.Core.Engine;
@@ -136,6 +135,55 @@ public sealed class DraftContextBuilderTests
     }
 
     [Fact]
+    public void Build_UsesSoloQueueRankWhenProvided_OtherwiseFallsBackToSettingsDefaultSoloRank()
+    {
+        var configLoader = new ConfigLoader();
+        var dataDragon = CreateMockDataDragon();
+        var builder = new DraftContextBuilder(dataDragon, configLoader);
+        var snapshot = new LcuSessionSnapshot
+        {
+            LocalPlayerCellId = 1,
+            MyTeam = [new LcuTeamMember { CellId = 1, ChampionId = 106, Spell1Id = 4, Spell2Id = 11, AssignedPosition = "jungle" }],
+            TheirTeam = [new LcuTeamMember { CellId = 6, ChampionId = 876, Spell1Id = 4, Spell2Id = 11 }]
+        };
+        var settings = new AppSettings { DefaultSoloRank = "EMERALD" };
+
+        var withLiveRank = builder.Build(snapshot, settings, "DIAMOND IV");
+        var withFallbackRank = builder.Build(snapshot, settings, soloQueueRank: null);
+
+        Assert.Equal("DIAMOND IV", withLiveRank.MyElo);
+        Assert.Equal("EMERALD", withFallbackRank.MyElo);
+    }
+
+    [Fact]
+    public void LoadAppSettings_LocalOverride_AppliesDefaultSoloRank()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), $"riftbrief_cfg_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            File.WriteAllText(
+                Path.Combine(tempDir, "appsettings.json"),
+                """{"Region":"euw","DefaultSoloRank":"PLATINUM"}""");
+            File.WriteAllText(
+                Path.Combine(tempDir, "appsettings.local.json"),
+                """{"DefaultSoloRank":"EMERALD II"}""");
+
+            var loader = new ConfigLoader(tempDir);
+            var settings = loader.LoadAppSettings();
+
+            Assert.Equal("EMERALD II", settings.DefaultSoloRank);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
     public async Task MockDraftLoader_LoadsAllMocksAndBuildsFallbackBriefings()
     {
         var configLoader = new ConfigLoader();
@@ -156,30 +204,13 @@ public sealed class DraftContextBuilderTests
             Assert.False(string.IsNullOrWhiteSpace(briefing.GameClock.OurPowerWindow));
             Assert.False(string.IsNullOrWhiteSpace(briefing.GameClock.EnemyPowerWindow));
             Assert.False(string.IsNullOrWhiteSpace(briefing.GameClock.ObjectivePriority));
-            Assert.False(string.IsNullOrWhiteSpace(briefing.ChampionStance.PowerSpikeWindow));
-            Assert.False(string.IsNullOrWhiteSpace(briefing.ChampionStance.WeakUntilNote));
-            Assert.NotEmpty(briefing.ChampionStance.KeyComponents);
+            Assert.NotNull(briefing.Pathing);
+            Assert.Equal(3, briefing.LaneTriage.Count);
+            Assert.False(string.IsNullOrWhiteSpace(briefing.JungleMatchup.EnemyJungler));
+            Assert.False(string.IsNullOrWhiteSpace(briefing.JungleMatchup.EnemyLikelyStart));
+            Assert.False(string.IsNullOrWhiteSpace(briefing.JungleMatchup.ScuttlePlan));
             Assert.False(string.IsNullOrWhiteSpace(briefing.RedFlag));
-
-            if (context.IsOffRole)
-            {
-                Assert.True(briefing.IsOffRole);
-                Assert.False(string.IsNullOrWhiteSpace(briefing.LaneFocus.EarlyPlan));
-                Assert.False(string.IsNullOrWhiteSpace(briefing.LaneFocus.TradingPattern));
-                Assert.False(string.IsNullOrWhiteSpace(briefing.LaneFocus.EnemyThreat));
-                Assert.False(string.IsNullOrWhiteSpace(briefing.LaneFocus.JungleNote));
-                Assert.NotEmpty(briefing.LaneFocus.WatchPoints);
-                Assert.Empty(briefing.LaneTriage);
-            }
-            else
-            {
-                Assert.False(briefing.IsOffRole);
-                Assert.NotNull(briefing.Pathing);
-                Assert.Equal(3, briefing.LaneTriage.Count);
-                Assert.False(string.IsNullOrWhiteSpace(briefing.JungleMatchup.EnemyJungler));
-                Assert.False(string.IsNullOrWhiteSpace(briefing.JungleMatchup.EnemyLikelyStart));
-                Assert.False(string.IsNullOrWhiteSpace(briefing.JungleMatchup.ScuttlePlan));
-            }
+            Assert.Equal(context.IsOffRole, briefing.IsOffRole);
         }
     }
 
@@ -203,38 +234,22 @@ public sealed class DraftContextBuilderTests
         var fallback = FallbackBriefingBuilder.Build(payload);
         Assert.True(fallback.IsOffRole);
         Assert.Equal("SUPPORT", fallback.MyRole);
-        Assert.Equal("SUPPORT", fallback.MyRoleLabel);
-        Assert.Contains("Jinx", fallback.GameClock.Summary);
-        Assert.Contains("Leona", fallback.LaneFocus.EnemyThreat);
-        Assert.Contains("Zac", fallback.LaneFocus.JungleNote);
-        Assert.Empty(fallback.LaneTriage);
+        Assert.Equal("Zac", fallback.JungleMatchup.EnemyJungler);
+        Assert.Equal(3, fallback.LaneTriage.Count);
     }
 
     [Fact]
-    public void LoadChampionPool_Volibear_ContainsUggPlatinumMainAndApBuildsWithPowerSpikes()
+    public void LoadChampionPool_Volibear_PreservesPrimaryRoleAndArchetypeWithoutBuildsOrStances()
     {
         var configLoader = new ConfigLoader();
         var pool = configLoader.LoadChampionPool();
         var volibear = pool.FindChampion("Volibear");
 
+        Assert.Equal("JUNGLE", pool.PrimaryRole);
         Assert.NotNull(volibear);
-        Assert.Equal(3, volibear.Builds.Count);
-
-        var mainBuild = volibear.Builds[0];
-        Assert.Equal("Lethal Tempo", mainBuild.Keystone);
-        Assert.Contains("Dusk and Dawn", mainBuild.CoreItems);
-        Assert.Contains("Mercury's Treads", mainBuild.CoreItems);
-        Assert.Contains("Navori Flickerblade", mainBuild.CoreItems);
-        Assert.False(string.IsNullOrWhiteSpace(mainBuild.PowerSpikeNote));
-
-        var apBuild = volibear.Builds[1];
-        Assert.Equal("Press the Attack", apBuild.Keystone);
-        Assert.Contains("Celerity", apBuild.Runes);
-        Assert.Contains("Waterwalking", apBuild.Runes);
-        Assert.Contains("Statikk Shiv", apBuild.CoreItems);
-        Assert.Contains("Sorcerer's Shoes", apBuild.CoreItems);
-        Assert.Contains("Hextech Gunblade", apBuild.CoreItems);
-        Assert.False(string.IsNullOrWhiteSpace(apBuild.PowerSpikeNote));
+        Assert.False(string.IsNullOrWhiteSpace(volibear!.Archetype));
+        Assert.NotEmpty(volibear.Strengths);
+        Assert.NotEmpty(volibear.Weaknesses);
     }
 
     private static IDataDragonService CreateMockDataDragon()

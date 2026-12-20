@@ -61,13 +61,9 @@ public sealed class GeminiCoachClient : IBriefingCoachClient
         {
             ["temperature"] = settings.Gemini.Temperature,
             ["responseMimeType"] = "application/json",
-            ["responseSchema"] = CoachPromptTemplates.GetResponseSchema(context)
+            ["responseSchema"] = CoachPromptTemplates.GetResponseSchema(context),
+            ["thinkingConfig"] = new { thinkingBudget = 0 }
         };
-
-        if (model.StartsWith("gemini-2.5-flash", StringComparison.OrdinalIgnoreCase))
-        {
-            generationConfig["thinkingConfig"] = new { thinkingBudget = 0 };
-        }
 
         var requestBody = new
         {

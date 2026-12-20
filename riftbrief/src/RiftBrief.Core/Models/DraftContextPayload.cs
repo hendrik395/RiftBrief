@@ -1,6 +1,5 @@
 using System.Text.Json.Serialization;
 using RiftBrief.Core.Config;
-using RiftBrief.Core.Lcu;
 
 namespace RiftBrief.Core.Models;
 
@@ -46,15 +45,6 @@ public sealed class DraftContextPayload
 
     [JsonPropertyName("personal_matchup_notes")]
     public List<MatchupMemoryEntry> PersonalMatchupNotes { get; set; } = [];
-
-    [JsonPropertyName("my_item_sets")]
-    public List<LcuItemSetSummary> MyItemSets { get; set; } = [];
-
-    [JsonPropertyName("my_rune_pages")]
-    public List<LcuRunePageSummary> MyRunePages { get; set; } = [];
-
-    [JsonPropertyName("meta_rune_recommendations")]
-    public List<LcuRunePageSummary> MetaRuneRecommendations { get; set; } = [];
 }
 
 public sealed class DraftPlayerEntry

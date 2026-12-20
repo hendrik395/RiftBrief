@@ -38,6 +38,11 @@ public sealed class ConfigLoader
                     settings.Region = local.Region.Trim();
                 }
 
+                if (!string.IsNullOrWhiteSpace(local.DefaultSoloRank))
+                {
+                    settings.DefaultSoloRank = local.DefaultSoloRank.Trim();
+                }
+
                 if (local.Gemini is not null)
                 {
                     if (!string.IsNullOrWhiteSpace(local.Gemini.Model))
@@ -52,12 +57,6 @@ public sealed class ConfigLoader
 
                 if (local.Features is not null)
                 {
-                    if (local.Features.EnableDraftAdvisor.HasValue)
-                        settings.Features.EnableDraftAdvisor = local.Features.EnableDraftAdvisor.Value;
-                    if (local.Features.EnableTts.HasValue)
-                        settings.Features.EnableTts = local.Features.EnableTts.Value;
-                    if (local.Features.EnableLiveClientVerification.HasValue)
-                        settings.Features.EnableLiveClientVerification = local.Features.EnableLiveClientVerification.Value;
                     if (local.Features.MinimizeToTrayOnClose.HasValue)
                         settings.Features.MinimizeToTrayOnClose = local.Features.MinimizeToTrayOnClose.Value;
                 }
@@ -140,6 +139,7 @@ public sealed class ConfigLoader
     {
         public GeminiOverride? Gemini { get; set; }
         public string? Region { get; set; }
+        public string? DefaultSoloRank { get; set; }
         public FeatureFlagsOverride? Features { get; set; }
     }
 
@@ -153,9 +153,6 @@ public sealed class ConfigLoader
 
     private sealed class FeatureFlagsOverride
     {
-        public bool? EnableDraftAdvisor { get; set; }
-        public bool? EnableTts { get; set; }
-        public bool? EnableLiveClientVerification { get; set; }
         public bool? MinimizeToTrayOnClose { get; set; }
     }
 }

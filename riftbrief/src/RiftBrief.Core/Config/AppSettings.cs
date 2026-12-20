@@ -31,8 +31,5 @@ public sealed class GeminiSettings
 
 public sealed class FeatureFlags
 {
-    public bool EnableDraftAdvisor { get; set; }
-    public bool EnableTts { get; set; }
-    public bool EnableLiveClientVerification { get; set; }
     public bool MinimizeToTrayOnClose { get; set; } = true;
 }

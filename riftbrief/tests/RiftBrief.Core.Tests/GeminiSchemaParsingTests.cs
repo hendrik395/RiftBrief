@@ -14,9 +14,9 @@ public sealed class GeminiSchemaParsingTests
     {
       "game_clock": {
         "tempo_badge": "EARLY DRUCK",
-        "summary": "Volibear und Draven müssen vor Jinx/Lulu-2-Item-Spike Tempo über Bot erzwingen.",
+        "summary": "Volibear und Draven müssen vor Jinx/Lulu-Midgame-Spike Tempo über Bot erzwingen.",
         "our_power_window": "Volibear Lv.3-9 + Draven/Nautilus Snowball",
-        "enemy_power_window": "Jinx + Orianna + Lillia ab 2-Item-Teamfights",
+        "enemy_power_window": "Jinx + Orianna + Lillia ab Midgame-Teamfights",
         "objective_priority": "Bot-Drake 5:00 & Voidgrubs über Mid/Bot-Prio"
       },
       "pathing": {
@@ -56,18 +56,6 @@ public sealed class GeminiSchemaParsingTests
         "enemy_plan": "Lillia sucht schnellen Full-Clear auf Level 4 und weicht Skirmishes aus.",
         "counterplay": "Am Bot-Scuttle Q-E-Burst erzwingen bevor sie Passive-Speed aufbaut."
       },
-      "champion_stance": {
-        "stance_badge": "AGGRESSIV",
-        "recommended_build_name": "Build 1: Dusk & Dawn Carry",
-        "recommended_rune_page": "Lethal Tempo (Jack Of All Trades)",
-        "power_spike_window": "Ab Dusk & Dawn + Navori Flickerblade massiver 1v1- und W-Reset-Spike.",
-        "weak_until_note": "Bis Sheen / Mercs vorsichtig gegen Lillia-Q-Kiting und Orianna-Poke.",
-        "key_components": [
-          "Sheen (früher 1v1-Burst)",
-          "Early Mercs (Lillia/Lulu CC)",
-          "Navori Flickerblade (W-Resets)"
-        ]
-      },
       "red_flag": "Niemals ohne Flash-Q durch Lillia-Q-Stacks kiten lassen oder vor Draven-Wave-Bounce in Lulu-Polymorph diven."
     }
     """;
@@ -98,12 +86,6 @@ public sealed class GeminiSchemaParsingTests
         Assert.Equal("NUR MIT PRIO", briefing.JungleMatchup.ScuttleBadge);
         Assert.Contains("Topside-Start", briefing.JungleMatchup.EnemyLikelyStart);
         Assert.Contains("3:30-Krabbe", briefing.JungleMatchup.ScuttlePlan);
-        Assert.Equal("AGGRESSIV", briefing.ChampionStance.StanceBadge);
-        Assert.Equal("Build 1: Dusk & Dawn Carry", briefing.ChampionStance.RecommendedBuildName);
-        Assert.Equal("Lethal Tempo (Jack Of All Trades)", briefing.ChampionStance.RecommendedRunePage);
-        Assert.Contains("Navori Flickerblade", briefing.ChampionStance.PowerSpikeWindow);
-        Assert.Contains("Mercs", briefing.ChampionStance.WeakUntilNote);
-        Assert.Equal(3, briefing.ChampionStance.KeyComponents.Count);
         Assert.Contains("Polymorph", briefing.RedFlag);
     }
 
@@ -159,182 +141,236 @@ public sealed class GeminiSchemaParsingTests
     [Fact]
     public async Task GenerateBriefingAsync_WhenApiReturnsHttp500_ReturnsOfflineFallback()
     {
-        var handler = new StubHandler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError)
+        var originalEnv = Environment.GetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar);
+        try
         {
-            Content = new StringContent("""{"error":"boom"}""", Encoding.UTF8, "application/json")
-        }));
+            Environment.SetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar, null);
 
-        using var httpClient = new HttpClient(handler);
-        var settings = new AppSettings
+            var handler = new StubHandler(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError)
+            {
+                Content = new StringContent("""{"error":"boom"}""", Encoding.UTF8, "application/json")
+            }));
+
+            using var httpClient = new HttpClient(handler);
+            var settings = new AppSettings
+            {
+                Gemini = new GeminiSettings { ApiKey = "test-key", TimeoutMs = 3000 }
+            };
+            var client = new GeminiCoachClient(httpClient, new ConfigLoader(), NullLogger<GeminiCoachClient>.Instance, settings);
+
+            var result = await client.GenerateBriefingAsync(CreateMinimalContext(), "fp500");
+
+            Assert.True(result.IsOfflineFallback);
+            Assert.Contains("500", result.FallbackReason);
+        }
+        finally
         {
-            Gemini = new GeminiSettings { ApiKey = "test-key", TimeoutMs = 3000 }
-        };
-        var client = new GeminiCoachClient(httpClient, new ConfigLoader(), NullLogger<GeminiCoachClient>.Instance, settings);
-
-        var result = await client.GenerateBriefingAsync(CreateMinimalContext(), "fp500");
-
-        Assert.True(result.IsOfflineFallback);
-        Assert.Contains("500", result.FallbackReason);
+            Environment.SetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar, originalEnv);
+        }
     }
 
     [Fact]
     public async Task GenerateBriefingAsync_WhenSessionCancelledOnDodge_PropagatesOperationCanceled()
     {
-        var handler = new StubHandler(async ct =>
+        var originalEnv = Environment.GetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar);
+        try
         {
-            await Task.Delay(TimeSpan.FromSeconds(10), ct);
-            return new HttpResponseMessage(HttpStatusCode.OK);
-        });
+            Environment.SetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar, null);
 
-        using var httpClient = new HttpClient(handler);
-        var settings = new AppSettings
+            var handler = new StubHandler(async ct =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(10), ct);
+                return new HttpResponseMessage(HttpStatusCode.OK);
+            });
+
+            using var httpClient = new HttpClient(handler);
+            var settings = new AppSettings
+            {
+                Gemini = new GeminiSettings { ApiKey = "test-key", TimeoutMs = 8000 }
+            };
+            var client = new GeminiCoachClient(httpClient, new ConfigLoader(), NullLogger<GeminiCoachClient>.Instance, settings);
+
+            using var dodgeCts = new CancellationTokenSource();
+            dodgeCts.CancelAfter(50);
+
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                () => client.GenerateBriefingAsync(CreateMinimalContext(), "fpDodge", dodgeCts.Token));
+        }
+        finally
         {
-            Gemini = new GeminiSettings { ApiKey = "test-key", TimeoutMs = 8000 }
-        };
-        var client = new GeminiCoachClient(httpClient, new ConfigLoader(), NullLogger<GeminiCoachClient>.Instance, settings);
-
-        using var dodgeCts = new CancellationTokenSource();
-        dodgeCts.CancelAfter(50);
-
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(
-            () => client.GenerateBriefingAsync(CreateMinimalContext(), "fpDodge", dodgeCts.Token));
+            Environment.SetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar, originalEnv);
+        }
     }
 
     [Fact]
     public async Task GenerateBriefingAsync_WhenApiSucceeds_ReturnsLiveBriefing()
     {
-        var envelope = JsonSerializer.Serialize(new
+        var originalEnv = Environment.GetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar);
+        try
         {
-            candidates = new[]
+            Environment.SetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar, null);
+
+            var envelope = JsonSerializer.Serialize(new
             {
-                new
+                candidates = new[]
                 {
-                    content = new
+                    new
                     {
-                        parts = new[] { new { text = SampleBriefingJson } }
+                        content = new
+                        {
+                            parts = new[] { new { text = SampleBriefingJson } }
+                        }
                     }
                 }
-            }
-        });
+            });
 
-        string? capturedKey = null;
-        string? capturedBody = null;
-        var handler = new StubHandler(async (req, ct) =>
-        {
-            capturedKey = req.Headers.TryGetValues("x-goog-api-key", out var vals) ? vals.FirstOrDefault() : null;
-            capturedBody = req.Content is not null ? await req.Content.ReadAsStringAsync(ct) : null;
-            return new HttpResponseMessage(HttpStatusCode.OK)
+            string? capturedKey = null;
+            string? capturedBody = null;
+            var handler = new StubHandler(async (req, ct) =>
             {
-                Content = new StringContent(envelope, Encoding.UTF8, "application/json")
+                capturedKey = req.Headers.TryGetValues("x-goog-api-key", out var vals) ? vals.FirstOrDefault() : null;
+                capturedBody = req.Content is not null ? await req.Content.ReadAsStringAsync(ct) : null;
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(envelope, Encoding.UTF8, "application/json")
+                };
+            });
+
+            using var httpClient = new HttpClient(handler);
+            var settings = new AppSettings
+            {
+                Gemini = new GeminiSettings { ApiKey = "live-test-key", TimeoutMs = 5000 }
             };
-        });
+            var client = new GeminiCoachClient(httpClient, new ConfigLoader(), NullLogger<GeminiCoachClient>.Instance, settings);
 
-        using var httpClient = new HttpClient(handler);
-        var settings = new AppSettings
+            var result = await client.GenerateBriefingAsync(CreateMinimalContext(), "fpLive");
+
+            Assert.False(result.IsOfflineFallback);
+            Assert.Equal("live-test-key", capturedKey);
+            Assert.NotNull(capturedBody);
+            Assert.Contains("\"thinkingConfig\"", capturedBody);
+            Assert.Contains("\"thinkingBudget\":0", capturedBody);
+            Assert.DoesNotContain("champion_stance", capturedBody);
+            Assert.Equal("Lillia", result.Briefing.JungleMatchup.EnemyJungler);
+            Assert.Equal("TOP → BOT", result.Briefing.Pathing.DirectionBadge);
+        }
+        finally
         {
-            Gemini = new GeminiSettings { ApiKey = "live-test-key", TimeoutMs = 5000 }
-        };
-        var client = new GeminiCoachClient(httpClient, new ConfigLoader(), NullLogger<GeminiCoachClient>.Instance, settings);
-
-        var result = await client.GenerateBriefingAsync(CreateMinimalContext(), "fpLive");
-
-        Assert.False(result.IsOfflineFallback);
-        Assert.Equal("live-test-key", capturedKey);
-        Assert.NotNull(capturedBody);
-        Assert.Contains("\"thinkingConfig\"", capturedBody);
-        Assert.Contains("\"thinkingBudget\":0", capturedBody);
-        Assert.Equal("Lillia", result.Briefing.JungleMatchup.EnemyJungler);
-        Assert.Equal("TOP → BOT", result.Briefing.Pathing.DirectionBadge);
+            Environment.SetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar, originalEnv);
+        }
     }
 
     [Fact]
-    public async Task GenerateBriefingAsync_OffRoleSupport_UsesOffRolePromptAndParsesLaneFocus()
+    public async Task GenerateBriefingAsync_CustomModelName_StillSetsThinkingBudgetZero()
     {
-        const string offRoleJson = """
+        var originalEnv = Environment.GetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar);
+        try
         {
-          "game_clock": {
-            "tempo_badge": "AUSGEGLICHEN",
-            "summary": "Mit Thresh Jinx sicher durch Draven/Leona bringen und Flay fuer Leona-E halten.",
-            "our_power_window": "Jinx ab 2 Items & Teamfights mit Ornn",
-            "enemy_power_window": "Draven/Leona Level 2-6 Snowball-Fenster",
-            "objective_priority": "Drake nur mit Mid-/Bot-Prio und Vision"
-          },
-          "lane_focus": {
-            "lane_verdict": "SICHER SPIELEN",
-            "gank_danger": "GANK-GEFAHR HOCH",
-            "early_plan": "Level 1 nicht pushen lassen, Flay fuer Leona-E bereit halten.",
-            "trading_pattern": "Nur kurze E-AA-Trades wenn Leona Q oder E verfehlt.",
-            "enemy_threat": "Leona E-Q-Ignite + Draven-Aexte toeten auf Level 2 sofort.",
-            "jungle_note": "Zac springt ab 3:15 ueber Tri-Bush oder River – tief warden.",
-            "teamplay_note": "Lantern fuer Jinx bei Zac-Gank; Roams erst nach Bot-Reset.",
-            "watch_points": [
-              "Flay (E) unterbricht Leona-E im Flug",
-              "Lantern-Position immer leicht hinter Jinx",
-              "Tri-Bush vor 3:00 gegen Zac warden"
-            ]
-          },
-          "champion_stance": {
-            "stance_badge": "DEFENSIV",
-            "recommended_build_name": "Peel-Tank: Locket -> Knight's Vow",
-            "recommended_rune_page": "Aftershock (Resolve / Inspiration)",
-            "power_spike_window": "Ab Locket + Mercs starker Peel gegen Leona/Zac-Engage.",
-            "weak_until_note": "Bis Level 6 fragil gegen Draven-All-ins ohne Aftershock.",
-            "key_components": [
-              "World Atlas (Quest schnell fertig)",
-              "Early Mercs (Leona/Zac CC)",
-              "Locket (Draven-Burst abfangen)"
-            ]
-          },
-          "red_flag": "Niemals Flay offensiv verschwenden solange Leona E bereit hat."
-        }
-        """;
+            Environment.SetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar, null);
 
-        string? capturedBody = null;
-        var envelope = JsonSerializer.Serialize(new
-        {
-            candidates = new[]
+            var envelope = JsonSerializer.Serialize(new
             {
-                new { content = new { parts = new[] { new { text = offRoleJson } } } }
-            }
-        });
+                candidates = new[]
+                {
+                    new { content = new { parts = new[] { new { text = SampleBriefingJson } } } }
+                }
+            });
 
-        var handler = new StubHandler(async (req, ct) =>
-        {
-            capturedBody = await req.Content!.ReadAsStringAsync(ct);
-            return new HttpResponseMessage(HttpStatusCode.OK)
+            string? capturedBody = null;
+            var handler = new StubHandler(async (req, ct) =>
             {
-                Content = new StringContent(envelope, Encoding.UTF8, "application/json")
+                capturedBody = await req.Content!.ReadAsStringAsync(ct);
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(envelope, Encoding.UTF8, "application/json")
+                };
+            });
+
+            using var httpClient = new HttpClient(handler);
+            var settings = new AppSettings
+            {
+                Gemini = new GeminiSettings { ApiKey = "live-test-key", Model = "gemini-2.5-pro" }
             };
-        });
+            var client = new GeminiCoachClient(httpClient, new ConfigLoader(), NullLogger<GeminiCoachClient>.Instance, settings);
 
-        var settings = new AppSettings
+            var result = await client.GenerateBriefingAsync(CreateMinimalContext(), "fpPro");
+
+            Assert.False(result.IsOfflineFallback);
+            Assert.NotNull(capturedBody);
+            Assert.Contains("\"thinkingConfig\"", capturedBody);
+            Assert.Contains("\"thinkingBudget\":0", capturedBody);
+        }
+        finally
         {
-            Gemini = new GeminiSettings { ApiKey = "live-test-key", Model = "gemini-2.5-flash" }
-        };
-        var client = new GeminiCoachClient(
-            new HttpClient(handler),
-            new ConfigLoader(),
-            NullLogger<GeminiCoachClient>.Instance,
-            settings);
+            Environment.SetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar, originalEnv);
+        }
+    }
 
-        var context = CreateMinimalContext();
-        context.MyRole = "SUPPORT";
-        context.MainRole = "JUNGLE";
-        context.IsOffRole = true;
-        context.MyChampion = "Thresh";
+    [Fact]
+    public async Task GenerateBriefingAsync_OffRoleSupport_UsesUnifiedSchemaAndKeepsSilentOffRolePayloadFields()
+    {
+        var originalEnv = Environment.GetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar);
+        try
+        {
+            Environment.SetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar, null);
 
-        var result = await client.GenerateBriefingAsync(context, "fp-offrole-1");
+            string? capturedBody = null;
+            var envelope = JsonSerializer.Serialize(new
+            {
+                candidates = new[]
+                {
+                    new { content = new { parts = new[] { new { text = SampleBriefingJson } } } }
+                }
+            });
 
-        Assert.False(result.IsOfflineFallback);
-        Assert.True(result.Briefing.IsOffRole);
-        Assert.Equal("SUPPORT", result.Briefing.MyRole);
-        Assert.NotNull(capturedBody);
-        Assert.Contains("lane_focus", capturedBody);
-        Assert.Contains("Off-Role", capturedBody);
-        Assert.Equal("SICHER SPIELEN", result.Briefing.LaneFocus.LaneVerdict);
-        Assert.Equal("GANK-GEFAHR HOCH", result.Briefing.LaneFocus.GankDanger);
-        Assert.Equal(3, result.Briefing.LaneFocus.WatchPoints.Count);
-        Assert.Contains("Flay", result.Briefing.RedFlag);
+            var handler = new StubHandler(async (req, ct) =>
+            {
+                capturedBody = await req.Content!.ReadAsStringAsync(ct);
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(envelope, Encoding.UTF8, "application/json")
+                };
+            });
+
+            var settings = new AppSettings
+            {
+                Gemini = new GeminiSettings { ApiKey = "live-test-key", Model = "gemini-2.5-flash" }
+            };
+            using var httpClient = new HttpClient(handler);
+            var client = new GeminiCoachClient(
+                httpClient,
+                new ConfigLoader(),
+                NullLogger<GeminiCoachClient>.Instance,
+                settings);
+
+            var context = CreateMinimalContext();
+            context.MyRole = "SUPPORT";
+            context.MainRole = "JUNGLE";
+            context.IsOffRole = true;
+            context.MyChampion = "Thresh";
+
+            var result = await client.GenerateBriefingAsync(context, "fp-offrole-1");
+
+            Assert.False(result.IsOfflineFallback);
+            Assert.True(result.Briefing.IsOffRole);
+            Assert.Equal("SUPPORT", result.Briefing.MyRole);
+            Assert.NotNull(capturedBody);
+            Assert.DoesNotContain("lane_focus", capturedBody);
+            Assert.DoesNotContain("champion_stance", capturedBody);
+            using var reqDoc = JsonDocument.Parse(capturedBody!);
+            var userPromptText = reqDoc.RootElement
+                .GetProperty("contents")[0]
+                .GetProperty("parts")[0]
+                .GetProperty("text")
+                .GetString();
+            Assert.NotNull(userPromptText);
+            Assert.Contains("\"is_off_role\":true", userPromptText);
+            Assert.Contains("\"main_role\":\"JUNGLE\"", userPromptText);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(AppSettings.GeminiApiKeyEnvVar, originalEnv);
+        }
     }
 
     private static DraftContextPayload CreateMinimalContext()
