@@ -3,5 +3,8 @@
 .vs/
 *.user
 **/appsettings.local.json
-**/cache/
+/cache/
+/riftbrief/cache/
 lcu_captures/
+raw/
+data/

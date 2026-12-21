@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using RiftBrief.App.Converters;
 using RiftBrief.Core.Ai;
+using RiftBrief.Core.Cache;
 using RiftBrief.Core.Config;
 using RiftBrief.Core.DataDragon;
 using RiftBrief.Core.Engine;
@@ -36,6 +37,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private readonly DraftContextBuilder _contextBuilder;
     private readonly IBriefingCoachClient _coachClient;
     private readonly MockDraftLoader _mockLoader;
+    private readonly ICoreDataCache? _coreDataCache;
     private readonly ILogger<MainViewModel> _logger;
     private readonly SynchronizationContext? _uiContext;
 
@@ -174,7 +176,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         DraftContextBuilder contextBuilder,
         IBriefingCoachClient coachClient,
         MockDraftLoader mockLoader,
-        ILogger<MainViewModel> logger)
+        ILogger<MainViewModel> logger,
+        ICoreDataCache? coreDataCache = null)
     {
         _configLoader = configLoader;
         _dataDragon = dataDragon;
@@ -187,6 +190,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _contextBuilder = contextBuilder;
         _coachClient = coachClient;
         _mockLoader = mockLoader;
+        _coreDataCache = coreDataCache;
         _logger = logger;
         _uiContext = SynchronizationContext.Current;
 
@@ -226,7 +230,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             var settings = _configLoader.LoadAppSettings();
             var ct = _appCts?.Token ?? CancellationToken.None;
-            await _dataDragon.SyncAsync(settings.Region, ct).ConfigureAwait(false);
+            var ddragonTask = _dataDragon.SyncAsync(settings.Region, ct);
+            var coreCacheTask = _coreDataCache is not null
+                ? SyncCoreCacheSafeAsync(ct)
+                : Task.CompletedTask;
+            await Task.WhenAll(ddragonTask, coreCacheTask).ConfigureAwait(false);
 
             RunOnUi(() =>
             {
@@ -249,6 +257,27 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             _logger.LogWarning(ex, "Patch reload failed.");
             RunOnUi(() => PatchText = "Cache (Offline)");
+        }
+    }
+
+    private async Task SyncCoreCacheSafeAsync(CancellationToken ct)
+    {
+        if (_coreDataCache is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _coreDataCache.SyncOnStartupAsync(ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            // App shutting down.
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Core cache startup sync failed; continuing with N-1 fallback.");
         }
     }
 

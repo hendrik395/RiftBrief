@@ -1,6 +1,6 @@
 bin/
 obj/
-cache/
+/cache/
 logs/
 config/appsettings.local.json
 .vs/

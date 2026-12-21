@@ -1,0 +1,4392 @@
+{
+  "schema_version": "1.0.0",
+  "source_patch": "16.24.1",
+  "updated_at": "2026-12-21T08:11:34Z",
+  "champions": {
+    "Aatrox": {
+      "champion_id": 266,
+      "key": "Aatrox",
+      "name": "Aatrox",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "HighHealing",
+        "HeavyHardCc"
+      ]
+    },
+    "Ahri": {
+      "champion_id": 103,
+      "key": "Ahri",
+      "name": "Ahri",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Assassin"
+      ]
+    },
+    "Akali": {
+      "champion_id": 84,
+      "key": "Akali",
+      "name": "Akali",
+      "primary_roles": [
+        "MID",
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin"
+      ]
+    },
+    "Akshan": {
+      "champion_id": 166,
+      "key": "Akshan",
+      "name": "Akshan",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ]
+    },
+    "Alistar": {
+      "champion_id": 12,
+      "key": "Alistar",
+      "name": "Alistar",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Ambessa": {
+      "champion_id": 799,
+      "key": "Ambessa",
+      "name": "Ambessa",
+      "primary_roles": [
+        "TOP",
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ]
+    },
+    "Amumu": {
+      "champion_id": 32,
+      "key": "Amumu",
+      "name": "Amumu",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "TANK_ENGAGE",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Anivia": {
+      "champion_id": 34,
+      "key": "Anivia",
+      "name": "Anivia",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage"
+      ]
+    },
+    "Annie": {
+      "champion_id": 1,
+      "key": "Annie",
+      "name": "Annie",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Aphelios": {
+      "champion_id": 523,
+      "key": "Aphelios",
+      "name": "Aphelios",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "Ashe": {
+      "champion_id": 22,
+      "key": "Ashe",
+      "name": "Ashe",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "AurelionSol": {
+      "champion_id": 136,
+      "key": "AurelionSol",
+      "name": "Aurelion Sol",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "HIGH",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Mage"
+      ]
+    },
+    "Aurora": {
+      "champion_id": 893,
+      "key": "Aurora",
+      "name": "Aurora",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Assassin"
+      ]
+    },
+    "Azir": {
+      "champion_id": 268,
+      "key": "Azir",
+      "name": "Azir",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Mage",
+        "Marksman"
+      ]
+    },
+    "Bard": {
+      "champion_id": 432,
+      "key": "Bard",
+      "name": "Bard",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Mage"
+      ]
+    },
+    "Belveth": {
+      "champion_id": 200,
+      "key": "Belveth",
+      "name": "Bel'Veth",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Fighter"
+      ]
+    },
+    "Blitzcrank": {
+      "champion_id": 53,
+      "key": "Blitzcrank",
+      "name": "Blitzcrank",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Tank",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Brand": {
+      "champion_id": 63,
+      "key": "Brand",
+      "name": "Brand",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support"
+      ]
+    },
+    "Braum": {
+      "champion_id": 201,
+      "key": "Braum",
+      "name": "Braum",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Briar": {
+      "champion_id": 233,
+      "key": "Briar",
+      "name": "Briar",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin",
+        "HighHealing"
+      ]
+    },
+    "Caitlyn": {
+      "champion_id": 51,
+      "key": "Caitlyn",
+      "name": "Caitlyn",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "Camille": {
+      "champion_id": 164,
+      "key": "Camille",
+      "name": "Camille",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ]
+    },
+    "Cassiopeia": {
+      "champion_id": 69,
+      "key": "Cassiopeia",
+      "name": "Cassiopeia",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Mage"
+      ]
+    },
+    "Chogath": {
+      "champion_id": 31,
+      "key": "Chogath",
+      "name": "Cho'Gath",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Tank",
+        "Mage"
+      ]
+    },
+    "Corki": {
+      "champion_id": 42,
+      "key": "Corki",
+      "name": "Corki",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Mage"
+      ]
+    },
+    "Darius": {
+      "champion_id": 122,
+      "key": "Darius",
+      "name": "Darius",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "ModerateHealing"
+      ]
+    },
+    "Diana": {
+      "champion_id": 131,
+      "key": "Diana",
+      "name": "Diana",
+      "primary_roles": [
+        "JUNGLE",
+        "MID"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ]
+    },
+    "DrMundo": {
+      "champion_id": 36,
+      "key": "DrMundo",
+      "name": "Dr. Mundo",
+      "primary_roles": [
+        "TOP",
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "TANK_ENGAGE",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "LOW",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Fighter",
+        "HighHealing"
+      ]
+    },
+    "Draven": {
+      "champion_id": 119,
+      "key": "Draven",
+      "name": "Draven",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "Ekko": {
+      "champion_id": 245,
+      "key": "Ekko",
+      "name": "Ekko",
+      "primary_roles": [
+        "JUNGLE",
+        "MID"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin",
+        "Mage"
+      ]
+    },
+    "Elise": {
+      "champion_id": 60,
+      "key": "Elise",
+      "name": "Elise",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "HYBRID",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "THREE_CAMP_GANK",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Assassin",
+        "Mage"
+      ]
+    },
+    "Evelynn": {
+      "champion_id": 28,
+      "key": "Evelynn",
+      "name": "Evelynn",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin",
+        "Mage"
+      ]
+    },
+    "Ezreal": {
+      "champion_id": 81,
+      "key": "Ezreal",
+      "name": "Ezreal",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Mage"
+      ]
+    },
+    "Fiddlesticks": {
+      "champion_id": 9,
+      "key": "Fiddlesticks",
+      "name": "Fiddlesticks",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "CONTROL_SPECIALIST",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support"
+      ]
+    },
+    "Fiora": {
+      "champion_id": 114,
+      "key": "Fiora",
+      "name": "Fiora",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin",
+        "HighHealing"
+      ]
+    },
+    "Fizz": {
+      "champion_id": 105,
+      "key": "Fizz",
+      "name": "Fizz",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin",
+        "Fighter"
+      ]
+    },
+    "Galio": {
+      "champion_id": 3,
+      "key": "Galio",
+      "name": "Galio",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Mage",
+        "HeavyHardCc"
+      ]
+    },
+    "Gangplank": {
+      "champion_id": 41,
+      "key": "Gangplank",
+      "name": "Gangplank",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Fighter"
+      ]
+    },
+    "Garen": {
+      "champion_id": 86,
+      "key": "Garen",
+      "name": "Garen",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Tank"
+      ]
+    },
+    "Gnar": {
+      "champion_id": 150,
+      "key": "Gnar",
+      "name": "Gnar",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "HYBRID",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Tank"
+      ]
+    },
+    "Gragas": {
+      "champion_id": 79,
+      "key": "Gragas",
+      "name": "Gragas",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Mage",
+        "HeavyHardCc"
+      ]
+    },
+    "Graves": {
+      "champion_id": 104,
+      "key": "Graves",
+      "name": "Graves",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "Gwen": {
+      "champion_id": 887,
+      "key": "Gwen",
+      "name": "Gwen",
+      "primary_roles": [
+        "JUNGLE",
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Fighter",
+        "HighHealing"
+      ]
+    },
+    "Hecarim": {
+      "champion_id": 120,
+      "key": "Hecarim",
+      "name": "Hecarim",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "HighHealing"
+      ]
+    },
+    "Heimerdinger": {
+      "champion_id": 74,
+      "key": "Heimerdinger",
+      "name": "Heimerdinger",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Mage",
+        "Support"
+      ]
+    },
+    "Hwei": {
+      "champion_id": 910,
+      "key": "Hwei",
+      "name": "Hwei",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support"
+      ]
+    },
+    "Illaoi": {
+      "champion_id": 420,
+      "key": "Illaoi",
+      "name": "Illaoi",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "HighHealing"
+      ]
+    },
+    "Irelia": {
+      "champion_id": 39,
+      "key": "Irelia",
+      "name": "Irelia",
+      "primary_roles": [
+        "TOP",
+        "MID"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin",
+        "ModerateHealing"
+      ]
+    },
+    "Ivern": {
+      "champion_id": 427,
+      "key": "Ivern",
+      "name": "Ivern",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "CONTROL_SPECIALIST",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Mage"
+      ]
+    },
+    "Janna": {
+      "champion_id": 40,
+      "key": "Janna",
+      "name": "Janna",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Mage"
+      ]
+    },
+    "JarvanIV": {
+      "champion_id": 59,
+      "key": "JarvanIV",
+      "name": "Jarvan IV",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "EARLY_SKIRMISHER",
+      "clear_pattern": "THREE_CAMP_GANK",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "HeavyHardCc"
+      ]
+    },
+    "Jax": {
+      "champion_id": 24,
+      "key": "Jax",
+      "name": "Jax",
+      "primary_roles": [
+        "TOP",
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Fighter"
+      ]
+    },
+    "Jayce": {
+      "champion_id": 126,
+      "key": "Jayce",
+      "name": "Jayce",
+      "primary_roles": [
+        "JUNGLE",
+        "TOP"
+      ],
+      "range_type": "HYBRID",
+      "jungle_archetype": "EARLY_SKIRMISHER",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Marksman"
+      ]
+    },
+    "Jhin": {
+      "champion_id": 202,
+      "key": "Jhin",
+      "name": "Jhin",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Mage"
+      ]
+    },
+    "Jinx": {
+      "champion_id": 222,
+      "key": "Jinx",
+      "name": "Jinx",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "KSante": {
+      "champion_id": 897,
+      "key": "KSante",
+      "name": "K'Sante",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Fighter"
+      ]
+    },
+    "Kaisa": {
+      "champion_id": 145,
+      "key": "Kaisa",
+      "name": "Kai'Sa",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Mage"
+      ]
+    },
+    "Kalista": {
+      "champion_id": 429,
+      "key": "Kalista",
+      "name": "Kalista",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "Karma": {
+      "champion_id": 43,
+      "key": "Karma",
+      "name": "Karma",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Mage",
+        "Support"
+      ]
+    },
+    "Karthus": {
+      "champion_id": 30,
+      "key": "Karthus",
+      "name": "Karthus",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Mage"
+      ]
+    },
+    "Kassadin": {
+      "champion_id": 38,
+      "key": "Kassadin",
+      "name": "Kassadin",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Assassin",
+        "Mage"
+      ]
+    },
+    "Katarina": {
+      "champion_id": 55,
+      "key": "Katarina",
+      "name": "Katarina",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin",
+        "Mage"
+      ]
+    },
+    "Kayle": {
+      "champion_id": 10,
+      "key": "Kayle",
+      "name": "Kayle",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "HYBRID",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Marksman",
+        "Mage"
+      ]
+    },
+    "Kayn": {
+      "champion_id": 141,
+      "key": "Kayn",
+      "name": "Kayn",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin",
+        "HighHealing"
+      ]
+    },
+    "Kennen": {
+      "champion_id": 85,
+      "key": "Kennen",
+      "name": "Kennen",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "HeavyHardCc"
+      ]
+    },
+    "Khazix": {
+      "champion_id": 121,
+      "key": "Khazix",
+      "name": "Kha'Zix",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin"
+      ]
+    },
+    "Kindred": {
+      "champion_id": 203,
+      "key": "Kindred",
+      "name": "Kindred",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "Kled": {
+      "champion_id": 240,
+      "key": "Kled",
+      "name": "Kled",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter"
+      ]
+    },
+    "KogMaw": {
+      "champion_id": 96,
+      "key": "KogMaw",
+      "name": "Kog'Maw",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Marksman",
+        "Mage"
+      ]
+    },
+    "Leblanc": {
+      "champion_id": 7,
+      "key": "Leblanc",
+      "name": "LeBlanc",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Assassin",
+        "Mage"
+      ]
+    },
+    "LeeSin": {
+      "champion_id": 64,
+      "key": "LeeSin",
+      "name": "Lee Sin",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "THREE_CAMP_GANK",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin",
+        "ModerateHealing"
+      ]
+    },
+    "Leona": {
+      "champion_id": 89,
+      "key": "Leona",
+      "name": "Leona",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Lillia": {
+      "champion_id": 876,
+      "key": "Lillia",
+      "name": "Lillia",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Mage"
+      ]
+    },
+    "Lissandra": {
+      "champion_id": 127,
+      "key": "Lissandra",
+      "name": "Lissandra",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "HeavyHardCc"
+      ]
+    },
+    "Locke": {
+      "champion_id": 805,
+      "key": "Locke",
+      "name": "Locke",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin",
+        "Mage"
+      ]
+    },
+    "Lucian": {
+      "champion_id": 236,
+      "key": "Lucian",
+      "name": "Lucian",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ]
+    },
+    "Lulu": {
+      "champion_id": 117,
+      "key": "Lulu",
+      "name": "Lulu",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Mage",
+        "HeavyHardCc"
+      ]
+    },
+    "Lux": {
+      "champion_id": 99,
+      "key": "Lux",
+      "name": "Lux",
+      "primary_roles": [
+        "SUPPORT",
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Malphite": {
+      "champion_id": 54,
+      "key": "Malphite",
+      "name": "Malphite",
+      "primary_roles": [
+        "TOP",
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "TANK_ENGAGE",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "LOW",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Mage"
+      ]
+    },
+    "Malzahar": {
+      "champion_id": 90,
+      "key": "Malzahar",
+      "name": "Malzahar",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "HIGH",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "HeavyHardCc"
+      ]
+    },
+    "Maokai": {
+      "champion_id": 57,
+      "key": "Maokai",
+      "name": "Maokai",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Support",
+        "HighHealing",
+        "HeavyHardCc"
+      ]
+    },
+    "MasterYi": {
+      "champion_id": 11,
+      "key": "MasterYi",
+      "name": "Master Yi",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ]
+    },
+    "Mel": {
+      "champion_id": 800,
+      "key": "Mel",
+      "name": "Mel",
+      "primary_roles": [
+        "MID",
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support"
+      ]
+    },
+    "Milio": {
+      "champion_id": 902,
+      "key": "Milio",
+      "name": "Milio",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Mage",
+        "HighHealing"
+      ]
+    },
+    "MissFortune": {
+      "champion_id": 21,
+      "key": "MissFortune",
+      "name": "Miss Fortune",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "LOW",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Mage"
+      ]
+    },
+    "MonkeyKing": {
+      "champion_id": 62,
+      "key": "MonkeyKing",
+      "name": "Wukong",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "EARLY_SKIRMISHER",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Tank"
+      ]
+    },
+    "Mordekaiser": {
+      "champion_id": 82,
+      "key": "Mordekaiser",
+      "name": "Mordekaiser",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Mage",
+        "ModerateHealing"
+      ]
+    },
+    "Morgana": {
+      "champion_id": 25,
+      "key": "Morgana",
+      "name": "Morgana",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Mage",
+        "HeavyHardCc"
+      ]
+    },
+    "Naafiri": {
+      "champion_id": 950,
+      "key": "Naafiri",
+      "name": "Naafiri",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin",
+        "Fighter"
+      ]
+    },
+    "Nami": {
+      "champion_id": 267,
+      "key": "Nami",
+      "name": "Nami",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Mage",
+        "HighHealing",
+        "HeavyHardCc"
+      ]
+    },
+    "Nasus": {
+      "champion_id": 75,
+      "key": "Nasus",
+      "name": "Nasus",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "HighHealing"
+      ]
+    },
+    "Nautilus": {
+      "champion_id": 111,
+      "key": "Nautilus",
+      "name": "Nautilus",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Neeko": {
+      "champion_id": 518,
+      "key": "Neeko",
+      "name": "Neeko",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Nidalee": {
+      "champion_id": 76,
+      "key": "Nidalee",
+      "name": "Nidalee",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "HYBRID",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Assassin",
+        "Mage"
+      ]
+    },
+    "Nilah": {
+      "champion_id": 895,
+      "key": "Nilah",
+      "name": "Nilah",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin",
+        "HighHealing"
+      ]
+    },
+    "Nocturne": {
+      "champion_id": 56,
+      "key": "Nocturne",
+      "name": "Nocturne",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ]
+    },
+    "Nunu": {
+      "champion_id": 20,
+      "key": "Nunu",
+      "name": "Nunu & Willump",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "TANK_ENGAGE",
+      "clear_pattern": "THREE_CAMP_GANK",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Mage"
+      ]
+    },
+    "Olaf": {
+      "champion_id": 2,
+      "key": "Olaf",
+      "name": "Olaf",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "HighHealing"
+      ]
+    },
+    "Orianna": {
+      "champion_id": 61,
+      "key": "Orianna",
+      "name": "Orianna",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "LOW",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support"
+      ]
+    },
+    "Ornn": {
+      "champion_id": 516,
+      "key": "Ornn",
+      "name": "Ornn",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Tank",
+        "HeavyHardCc"
+      ]
+    },
+    "Pantheon": {
+      "champion_id": 80,
+      "key": "Pantheon",
+      "name": "Pantheon",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin",
+        "HeavyHardCc"
+      ]
+    },
+    "Poppy": {
+      "champion_id": 78,
+      "key": "Poppy",
+      "name": "Poppy",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Fighter",
+        "HeavyHardCc"
+      ]
+    },
+    "Pyke": {
+      "champion_id": 555,
+      "key": "Pyke",
+      "name": "Pyke",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Support",
+        "Assassin"
+      ]
+    },
+    "Qiyana": {
+      "champion_id": 246,
+      "key": "Qiyana",
+      "name": "Qiyana",
+      "primary_roles": [
+        "MID",
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin"
+      ]
+    },
+    "Quinn": {
+      "champion_id": 133,
+      "key": "Quinn",
+      "name": "Quinn",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ]
+    },
+    "Rakan": {
+      "champion_id": 497,
+      "key": "Rakan",
+      "name": "Rakan",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Rammus": {
+      "champion_id": 33,
+      "key": "Rammus",
+      "name": "Rammus",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "TANK_ENGAGE",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "HeavyHardCc"
+      ]
+    },
+    "RekSai": {
+      "champion_id": 421,
+      "key": "RekSai",
+      "name": "Rek'Sai",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "EARLY_SKIRMISHER",
+      "clear_pattern": "THREE_CAMP_GANK",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Tank"
+      ]
+    },
+    "Rell": {
+      "champion_id": 526,
+      "key": "Rell",
+      "name": "Rell",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Renata": {
+      "champion_id": 888,
+      "key": "Renata",
+      "name": "Renata Glasc",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Mage"
+      ]
+    },
+    "Renekton": {
+      "champion_id": 58,
+      "key": "Renekton",
+      "name": "Renekton",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "ModerateHealing",
+        "HeavyHardCc"
+      ]
+    },
+    "Rengar": {
+      "champion_id": 107,
+      "key": "Rengar",
+      "name": "Rengar",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin",
+        "Fighter"
+      ]
+    },
+    "Riven": {
+      "champion_id": 92,
+      "key": "Riven",
+      "name": "Riven",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ]
+    },
+    "Rumble": {
+      "champion_id": 68,
+      "key": "Rumble",
+      "name": "Rumble",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Mage"
+      ]
+    },
+    "Ryze": {
+      "champion_id": 13,
+      "key": "Ryze",
+      "name": "Ryze",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Mage"
+      ]
+    },
+    "Samira": {
+      "champion_id": 360,
+      "key": "Samira",
+      "name": "Samira",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Assassin",
+        "HighHealing"
+      ]
+    },
+    "Sejuani": {
+      "champion_id": 113,
+      "key": "Sejuani",
+      "name": "Sejuani",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "TANK_ENGAGE",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "HeavyHardCc"
+      ]
+    },
+    "Senna": {
+      "champion_id": 235,
+      "key": "Senna",
+      "name": "Senna",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Support",
+        "Marksman",
+        "HighHealing"
+      ]
+    },
+    "Seraphine": {
+      "champion_id": 147,
+      "key": "Seraphine",
+      "name": "Seraphine",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Support",
+        "Mage",
+        "HighHealing"
+      ]
+    },
+    "Sett": {
+      "champion_id": 875,
+      "key": "Sett",
+      "name": "Sett",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "ModerateHealing"
+      ]
+    },
+    "Shaco": {
+      "champion_id": 35,
+      "key": "Shaco",
+      "name": "Shaco",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "THREE_CAMP_GANK",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Assassin"
+      ]
+    },
+    "Shen": {
+      "champion_id": 98,
+      "key": "Shen",
+      "name": "Shen",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "HeavyHardCc"
+      ]
+    },
+    "Shyvana": {
+      "champion_id": 102,
+      "key": "Shyvana",
+      "name": "Shyvana",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Tank"
+      ]
+    },
+    "Singed": {
+      "champion_id": 27,
+      "key": "Singed",
+      "name": "Singed",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Mage"
+      ]
+    },
+    "Sion": {
+      "champion_id": 14,
+      "key": "Sion",
+      "name": "Sion",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Tank",
+        "Fighter",
+        "HeavyHardCc"
+      ]
+    },
+    "Sivir": {
+      "champion_id": 15,
+      "key": "Sivir",
+      "name": "Sivir",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "LOW",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "Skarner": {
+      "champion_id": 72,
+      "key": "Skarner",
+      "name": "Skarner",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "TANK_ENGAGE",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Fighter",
+        "HeavyHardCc"
+      ]
+    },
+    "Smolder": {
+      "champion_id": 901,
+      "key": "Smolder",
+      "name": "Smolder",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "LOW",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Marksman",
+        "Mage"
+      ]
+    },
+    "Sona": {
+      "champion_id": 37,
+      "key": "Sona",
+      "name": "Sona",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "NONE",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Support",
+        "Mage",
+        "HighHealing"
+      ]
+    },
+    "Soraka": {
+      "champion_id": 16,
+      "key": "Soraka",
+      "name": "Soraka",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Mage",
+        "HighHealing"
+      ]
+    },
+    "Swain": {
+      "champion_id": 50,
+      "key": "Swain",
+      "name": "Swain",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support",
+        "HighHealing"
+      ]
+    },
+    "Sylas": {
+      "champion_id": 517,
+      "key": "Sylas",
+      "name": "Sylas",
+      "primary_roles": [
+        "MID",
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Assassin",
+        "HighHealing"
+      ]
+    },
+    "Syndra": {
+      "champion_id": 134,
+      "key": "Syndra",
+      "name": "Syndra",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "HeavyHardCc"
+      ]
+    },
+    "TahmKench": {
+      "champion_id": 223,
+      "key": "TahmKench",
+      "name": "Tahm Kench",
+      "primary_roles": [
+        "SUPPORT",
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Support",
+        "HeavyHardCc"
+      ]
+    },
+    "Taliyah": {
+      "champion_id": 163,
+      "key": "Taliyah",
+      "name": "Taliyah",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support"
+      ]
+    },
+    "Talon": {
+      "champion_id": 91,
+      "key": "Talon",
+      "name": "Talon",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Assassin"
+      ]
+    },
+    "Taric": {
+      "champion_id": 44,
+      "key": "Taric",
+      "name": "Taric",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Tank",
+        "HeavyHardCc"
+      ]
+    },
+    "Teemo": {
+      "champion_id": 17,
+      "key": "Teemo",
+      "name": "Teemo",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "LOW",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Mage"
+      ]
+    },
+    "Thresh": {
+      "champion_id": 412,
+      "key": "Thresh",
+      "name": "Thresh",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Tank",
+        "HeavyHardCc"
+      ]
+    },
+    "Tristana": {
+      "champion_id": 18,
+      "key": "Tristana",
+      "name": "Tristana",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ]
+    },
+    "Trundle": {
+      "champion_id": 48,
+      "key": "Trundle",
+      "name": "Trundle",
+      "primary_roles": [
+        "TOP",
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "EARLY_SKIRMISHER",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "HighHealing"
+      ]
+    },
+    "Tryndamere": {
+      "champion_id": 23,
+      "key": "Tryndamere",
+      "name": "Tryndamere",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ]
+    },
+    "TwistedFate": {
+      "champion_id": 4,
+      "key": "TwistedFate",
+      "name": "Twisted Fate",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Marksman",
+        "HeavyHardCc"
+      ]
+    },
+    "Twitch": {
+      "champion_id": 29,
+      "key": "Twitch",
+      "name": "Twitch",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ]
+    },
+    "Udyr": {
+      "champion_id": 77,
+      "key": "Udyr",
+      "name": "Udyr",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Tank"
+      ]
+    },
+    "Urgot": {
+      "champion_id": 6,
+      "key": "Urgot",
+      "name": "Urgot",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "HeavyHardCc"
+      ]
+    },
+    "Varus": {
+      "champion_id": 110,
+      "key": "Varus",
+      "name": "Varus",
+      "primary_roles": [
+        "BOT",
+        "TOP"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman",
+        "Mage"
+      ]
+    },
+    "Vayne": {
+      "champion_id": 67,
+      "key": "Vayne",
+      "name": "Vayne",
+      "primary_roles": [
+        "BOT",
+        "TOP"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ]
+    },
+    "Veigar": {
+      "champion_id": 45,
+      "key": "Veigar",
+      "name": "Veigar",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Mage",
+        "HeavyHardCc"
+      ]
+    },
+    "Velkoz": {
+      "champion_id": 161,
+      "key": "Velkoz",
+      "name": "Vel'Koz",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support"
+      ]
+    },
+    "Vex": {
+      "champion_id": 711,
+      "key": "Vex",
+      "name": "Vex",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "HeavyHardCc"
+      ]
+    },
+    "Vi": {
+      "champion_id": 254,
+      "key": "Vi",
+      "name": "Vi",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin",
+        "HeavyHardCc"
+      ]
+    },
+    "Viego": {
+      "champion_id": 234,
+      "key": "Viego",
+      "name": "Viego",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "FARM_TEMPO",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ]
+    },
+    "Viktor": {
+      "champion_id": 112,
+      "key": "Viktor",
+      "name": "Viktor",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "LOW",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Mage"
+      ]
+    },
+    "Vladimir": {
+      "champion_id": 8,
+      "key": "Vladimir",
+      "name": "Vladimir",
+      "primary_roles": [
+        "MID",
+        "TOP"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Mage",
+        "Fighter",
+        "HighHealing"
+      ]
+    },
+    "Volibear": {
+      "champion_id": 106,
+      "key": "Volibear",
+      "name": "Volibear",
+      "primary_roles": [
+        "JUNGLE",
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "EARLY_SKIRMISHER",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "HighHealing"
+      ]
+    },
+    "Warwick": {
+      "champion_id": 19,
+      "key": "Warwick",
+      "name": "Warwick",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "EARLY_SKIRMISHER",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "HighHealing"
+      ]
+    },
+    "Xayah": {
+      "champion_id": 498,
+      "key": "Xayah",
+      "name": "Xayah",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "Xerath": {
+      "champion_id": 101,
+      "key": "Xerath",
+      "name": "Xerath",
+      "primary_roles": [
+        "MID",
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support"
+      ]
+    },
+    "XinZhao": {
+      "champion_id": 5,
+      "key": "XinZhao",
+      "name": "Xin Zhao",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "EARLY_SKIRMISHER",
+      "clear_pattern": "THREE_CAMP_GANK",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "FALLS_OFF"
+      },
+      "tags": [
+        "Fighter",
+        "Tank",
+        "ModerateHealing"
+      ]
+    },
+    "Yasuo": {
+      "champion_id": 157,
+      "key": "Yasuo",
+      "name": "Yasuo",
+      "primary_roles": [
+        "MID",
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin",
+        "ModerateHealing"
+      ]
+    },
+    "Yone": {
+      "champion_id": 777,
+      "key": "Yone",
+      "name": "Yone",
+      "primary_roles": [
+        "MID",
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Assassin",
+        "ModerateHealing"
+      ]
+    },
+    "Yorick": {
+      "champion_id": 83,
+      "key": "Yorick",
+      "name": "Yorick",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "LOW",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter",
+        "Tank"
+      ]
+    },
+    "Yunara": {
+      "champion_id": 804,
+      "key": "Yunara",
+      "name": "Yunara",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "Yuumi": {
+      "champion_id": 350,
+      "key": "Yuumi",
+      "name": "Yuumi",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "LOW",
+      "volatility": "LOW",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Support",
+        "Mage",
+        "HighHealing"
+      ]
+    },
+    "Zaahen": {
+      "champion_id": 904,
+      "key": "Zaahen",
+      "name": "Zaahen",
+      "primary_roles": [
+        "TOP"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Fighter"
+      ]
+    },
+    "Zac": {
+      "champion_id": 154,
+      "key": "Zac",
+      "name": "Zac",
+      "primary_roles": [
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "TANK_ENGAGE",
+      "clear_pattern": "FULL_CLEAR",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Tank",
+        "Fighter",
+        "HighHealing",
+        "HeavyHardCc"
+      ]
+    },
+    "Zed": {
+      "champion_id": 238,
+      "key": "Zed",
+      "name": "Zed",
+      "primary_roles": [
+        "MID",
+        "JUNGLE"
+      ],
+      "range_type": "MELEE",
+      "jungle_archetype": "ASSASSIN_PICK",
+      "clear_pattern": "FLEX_CLEAR",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Assassin"
+      ]
+    },
+    "Zeri": {
+      "champion_id": 221,
+      "key": "Zeri",
+      "name": "Zeri",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "LOW",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "SOFT_CC",
+      "escape_mobility": "HIGH",
+      "power_curve": {
+        "early": "WEAK",
+        "mid": "NEUTRAL",
+        "late": "HYPER_SCALE"
+      },
+      "tags": [
+        "Marksman"
+      ]
+    },
+    "Ziggs": {
+      "champion_id": 115,
+      "key": "Ziggs",
+      "name": "Ziggs",
+      "primary_roles": [
+        "BOT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage"
+      ]
+    },
+    "Zilean": {
+      "champion_id": 26,
+      "key": "Zilean",
+      "name": "Zilean",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "MEDIUM",
+      "waveclear_early": "MEDIUM",
+      "volatility": "MEDIUM",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "NEUTRAL",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Support",
+        "Mage"
+      ]
+    },
+    "Zoe": {
+      "champion_id": 142,
+      "key": "Zoe",
+      "name": "Zoe",
+      "primary_roles": [
+        "MID"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "MEDIUM",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "MEDIUM",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage"
+      ]
+    },
+    "Zyra": {
+      "champion_id": 143,
+      "key": "Zyra",
+      "name": "Zyra",
+      "primary_roles": [
+        "SUPPORT"
+      ],
+      "range_type": "RANGED",
+      "jungle_archetype": "NONE",
+      "clear_pattern": "NONE",
+      "lane_prio_early": "HIGH",
+      "waveclear_early": "HIGH",
+      "volatility": "HIGH",
+      "gank_setup_cc": "HARD_CC",
+      "escape_mobility": "LOW",
+      "power_curve": {
+        "early": "STRONG",
+        "mid": "STRONG",
+        "late": "NEUTRAL"
+      },
+      "tags": [
+        "Mage",
+        "Support",
+        "HeavyHardCc"
+      ]
+    }
+  }
+}

@@ -6,11 +6,15 @@ using Microsoft.Extensions.Logging;
 using RiftBrief.App.Services;
 using RiftBrief.App.ViewModels;
 using RiftBrief.Core.Ai;
+using RiftBrief.Core.Cache;
 using RiftBrief.Core.Config;
 using RiftBrief.Core.DataDragon;
 using RiftBrief.Core.Engine;
+using RiftBrief.Core.Engine.RolePrediction;
+using RiftBrief.Core.Knowledge;
 using RiftBrief.Core.Lcu;
 using RiftBrief.Core.Mocks;
+using RiftBrief.Core.PreScoring;
 
 namespace RiftBrief.App;
 
@@ -82,6 +86,27 @@ public partial class App : System.Windows.Application
             var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
             return new DataDragonSyncService(http, sp.GetRequiredService<ILogger<DataDragonSyncService>>());
         });
+
+        services.AddSingleton<IChampionProfileCatalog>(sp =>
+            ChampionProfileCatalog.LoadFromConfigDirectory(sp.GetRequiredService<ConfigLoader>().ConfigDirectory));
+        services.AddSingleton(sp =>
+            MatchupOverridesCatalog.LoadOptionalFromConfigDirectory(sp.GetRequiredService<ConfigLoader>().ConfigDirectory));
+        services.AddSingleton<IKnowledgeProvider>(_ => new LocalKnowledgeProvider());
+
+        services.AddSingleton(sp =>
+        {
+            var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            var profiles = sp.GetRequiredService<IChampionProfileCatalog>();
+            var profilesVersion = string.IsNullOrWhiteSpace(profiles.SchemaVersion) ? "1.0.0" : profiles.SchemaVersion;
+            return new CoreCacheSyncService(
+                http,
+                sp.GetRequiredService<ILogger<CoreCacheSyncService>>(),
+                profilesVersion: profilesVersion);
+        });
+        services.AddSingleton<ICoreDataCache>(sp => sp.GetRequiredService<CoreCacheSyncService>());
+        services.AddSingleton<IChampionPickRateProvider>(sp => sp.GetRequiredService<CoreCacheSyncService>());
+        services.AddSingleton<IRolePredictionEngine, RolePredictionEngine>();
+        services.AddSingleton<MatchPreScorer>();
 
         services.AddSingleton<ILcuConnectionProvider, LcuLockfileProvider>();
         services.AddSingleton<ILcuRankProvider, LcuRankProvider>();
