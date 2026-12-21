@@ -6,14 +6,14 @@ OTP-CHAMPION-MODUL (Layer 2 – ergänzt 99_S16_Jungle_Playbook_Final) Aktualisi
 
 - Archetyp / Identity: Early-/Mid-Game Bruiser, Skirmisher, Diver & Frontline (Q-Stun als verlässliches CC-Setup, R deaktiviert Türme für Tower-Dives).
 - Hinweis Quellenlage: In den 23 Skill-Capped-Videos nicht spezifisch behandelt – eigene Daten unten ergänzen.
-- Eigene Clear-Referenz (1 Smite Full Clear, ab 0:55 Camp-Spawn): [MM:SS noch eintragen]
-- Start-Option / S16-Raptor-Recall (~425g ohne Potion): [getestet? Ja/Nein + eigene Präferenz]
-- Starter-Pet / Runen-Notiz: Flat-HP-Shard skaliert laut S16-Quellen den frühen Pet-Schaden [Tier 1 | 2026-05 | 15 SECRET Jungle TRICKS]; bevorzugtes Pet: [noch eintragen] |---|Spikes (Level / Items): Level 3 (Skirmish/Gank), Level 6 (Dive-Fenster mit R), 1. Core-Item: [Name noch eintragen]
+- Eigene Clear-Referenz (1 Smite Full Clear, ab 0:55 Camp-Spawn): 02:58
+- Start-Option / S16-Raptor-Recall (~425g ohne Potion): Nein (bisher nicht getestet); Präferenz: normaler Full Clear (Red- oder Blue-Start, situativ)
+- Starter-Pet / Runen-Notiz: Flat-HP-Shard skaliert laut S16-Quellen den frühen Pet-Schaden [Tier 1 | 2026-05 | 15 SECRET Jungle TRICKS]; bevorzugtes Pet: Gustwalker Hatchling (blaues Pet) |---|Spikes (Level / Items): Level 3 (Skirmish/Gank), Level 6 (Dive-Fenster mit R), 1. Core-Item: Dusk and Dawn
 - Standard-Route & Spielziel (Early): Full Clear (Spawn 0:55 → Scuttle 2:55) Richtung volatilster Lane / bestem CC-Setup (Default: Bot-Side für Dragon > Grubs); Wave-Rebounds gezielt für Dives ab Level 6 prüfen.
 - Gank-/Dive-Ausführung: Winkel schneiden, Q/E-Cooldowns diszipliniert halten statt blind aus Distanz werfen; Dives erst auf Realized Spikes und klarer ≥80-%-Chance.
-- Invade- & 1v1-Grenze: [Gegen welche Archetypen/Champs aggressiv, gegen welche Cross-Map – noch eintragen]
+- Invade- & 1v1-Grenze: Invades selten (eher zurückhaltend); im 1v1 gegen fast alles aggressiv, Ausnahme: Warwick (vermeiden / Cross-Map)
 - Teamfight-Rolle: Frontline / Space schaffen (Engage oder Peel je nach Teamcomp).
-- Bann-Priorität & Hard-Matchups: [1–3 Champs + kurzer Grund – noch eintragen]
+- Bann-Priorität & Hard-Matchups: Lillia (Standard-Bann)
 
 ## BACKUP-POOL (nur bei Volibear-Bann oder harter Teamcomp-Lücke)
 
