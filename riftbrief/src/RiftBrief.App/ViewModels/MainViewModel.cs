@@ -34,6 +34,9 @@ public sealed class LiveDraftSlot
 
 public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
+    private static readonly TimeSpan PatchHintInterval = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan PatchReloadInterval = TimeSpan.FromHours(6);
+
     private readonly ConfigLoader _configLoader;
     private readonly IDataDragonService _dataDragon;
     private readonly ILcuRankProvider _rankProvider;
@@ -49,6 +52,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private readonly ICoreDataCache? _coreDataCache;
     private readonly IKnowledgeSyncService? _knowledgeSyncService;
     private readonly PostGameReviewService? _reviewService;
+    private readonly PatchHintService? _patchHintService;
     private readonly ILogger<MainViewModel> _logger;
     private readonly SynchronizationContext? _uiContext;
 
@@ -60,6 +64,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private Task? _liveGameWatcherTask;
     private Task? _knowledgeSyncTask;
     private Task? _reviewTask;
+    private Task? _patchHintTask;
 
     private CockpitStatusPhase _statusPhase = CockpitStatusPhase.Waiting;
     private string _statusText = "Warte auf League Client...";
@@ -75,6 +80,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private string? _degradedChipText;
     private PreGameBriefing? _briefing;
     private ReviewStatus? _reviewStatus;
+    private PatchHint? _patchHint;
     private bool _isInMatch;
 
     private IReadOnlyList<LiveDraftSlot> _liveAllySlots = [];
@@ -225,6 +231,22 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public bool HasReviewStatus => ReviewStatus is not null && !_isInMatch;
     public bool CanOpenReview => ReviewStatus?.ReviewPath is not null;
 
+    public PatchHint? PatchHint
+    {
+        get => _patchHint;
+        private set
+        {
+            if (SetProperty(ref _patchHint, value))
+            {
+                OnPropertyChanged(nameof(HasPatchHint));
+            }
+        }
+    }
+
+    public bool HasPatchHint => PatchHint is not null && !_isInMatch;
+
+    public ICommand OpenPatchBuildsCommand { get; }
+    public ICommand AcknowledgePatchCommand { get; }
     public ICommand OpenReviewCommand { get; }
     public ICommand RetryReviewCommand { get; }
     public ICommand TestNextMockCommand { get; }
@@ -246,7 +268,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         ILogger<MainViewModel> logger,
         ICoreDataCache? coreDataCache = null,
         IKnowledgeSyncService? knowledgeSyncService = null,
-        PostGameReviewService? reviewService = null)
+        PostGameReviewService? reviewService = null,
+        PatchHintService? patchHintService = null)
     {
         _configLoader = configLoader;
         _dataDragon = dataDragon;
@@ -263,12 +286,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _coreDataCache = coreDataCache;
         _knowledgeSyncService = knowledgeSyncService;
         _reviewService = reviewService;
+        _patchHintService = patchHintService;
         _logger = logger;
         _uiContext = SynchronizationContext.Current;
         _knowledgeStatusText = _knowledgeSyncService is not null
             ? KnowledgeSyncService.CheckingStatusText
             : KnowledgeSyncService.OfflineStatusText;
 
+        OpenPatchBuildsCommand = new RelayCommand(OpenPatchBuilds);
+        AcknowledgePatchCommand = new RelayCommand(() => _ = AcknowledgePatchAsync());
         OpenReviewCommand = new RelayCommand(OpenReview);
         RetryReviewCommand = new RelayCommand(() => _reviewService?.RequestProcessing());
         TestNextMockCommand = new RelayCommand(() => _ = RunMockAsync(null));
@@ -310,6 +336,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         if (_reviewService is not null && startupMockIndex is null)
         {
             _reviewTask = Task.Run(() => _reviewService.RunAsync(_appToken));
+        }
+
+        if (_patchHintService is not null && startupMockIndex is null)
+        {
+            _patchHintTask = Task.Run(() => RunPatchHintLoopAsync(_patchHintService, _appToken));
         }
 
         if (startupMockIndex.HasValue)
@@ -745,10 +776,78 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             _isInMatch = phase is MatchSessionPhase.LoadingGame or MatchSessionPhase.InGame;
             OnPropertyChanged(nameof(HasReviewStatus));
+            OnPropertyChanged(nameof(HasPatchHint));
         });
     }
 
     private void HandleReviewStatusChanged(ReviewStatus status) => RunOnUi(() => ReviewStatus = status);
+
+    /// <summary>The app may run in the tray for days, so patches are also checked after startup.</summary>
+    private async Task RunPatchHintLoopAsync(PatchHintService service, CancellationToken ct)
+    {
+        var lastReload = DateTimeOffset.UtcNow; // StartAsync has just synced the patch.
+        try
+        {
+            while (true)
+            {
+                try
+                {
+                    if (_coordinator.CurrentPhase is MatchSessionPhase.Idle or MatchSessionPhase.PostGame)
+                    {
+                        if (DateTimeOffset.UtcNow - lastReload >= PatchReloadInterval)
+                        {
+                            await ReloadPatchCacheAsync().ConfigureAwait(false);
+                            lastReload = DateTimeOffset.UtcNow;
+                        }
+
+                        if (!_dataDragon.IsOfflineCache)
+                        {
+                            var hint = await service
+                                .CheckAsync(_dataDragon.CurrentPatch, DateTimeOffset.UtcNow, ct)
+                                .ConfigureAwait(false);
+                            RunOnUi(() => PatchHint = hint);
+                        }
+                    }
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.LogWarning(ex, "Patch hint check failed.");
+                }
+
+                await Task.Delay(PatchHintInterval, ct).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // App shutting down.
+        }
+    }
+
+    private void OpenPatchBuilds()
+    {
+        foreach (var url in PatchHint?.BuildUrls ?? [])
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+    }
+
+    private async Task AcknowledgePatchAsync()
+    {
+        if (_patchHintService is null || PatchHint is not { } hint)
+        {
+            return;
+        }
+
+        PatchHint = null;
+        try
+        {
+            await _patchHintService.AcknowledgeAsync(hint.Patch, _appToken).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not save the patch acknowledgement; the hint will return.");
+        }
+    }
 
     private void OpenReview()
     {

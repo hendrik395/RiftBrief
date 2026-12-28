@@ -161,6 +161,7 @@ public partial class App : System.Windows.Application
                 sp.GetRequiredService<IKnowledgeProvider>());
         });
 
+        services.AddSingleton(sp => new PatchHintService(sp.GetRequiredService<ConfigLoader>().LoadChampionPool()));
         services.AddSingleton<IRiftReviewRunner>(sp => new RiftReviewRunner(
             sp.GetRequiredService<AppSettings>().RiftReview.Directory,
             sp.GetRequiredService<ILogger<RiftReviewRunner>>()));

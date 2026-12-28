@@ -18,3 +18,6 @@ Alternativ in `config/appsettings.local.json` hinterlegen (ohne Key läuft der O
 Nach Solo/Duo- und Flex-Spielen startet RiftBrief `run_review.py` aus RiftReview und zeigt das Ergebnis als Statuszeile mit Button.
 Erwartet wird RiftReview samt `.venv` unter `%USERPROFILE%\Projects\RiftReview`; abweichender Ort in `config/appsettings.local.json`:
 `{ "RiftReview": { "Directory": "D:\\Pfad\\RiftReview" } }`
+
+## 5. Patch-Hinweis
+36 Stunden nach einem neuen Patch erinnert eine Zeile daran, den Champion-Pool auf U.GG zu prüfen. „Erledigt“ blendet sie bis zum nächsten Patch aus.
