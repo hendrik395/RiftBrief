@@ -61,6 +61,12 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        if (mockIndex is null)
+        {
+            var logger = _logger!;
+            _ = Task.Run(() => CompanionAppLauncher.StartIfNeeded(CompanionAppLauncher.BananaSmitePath, logger));
+        }
+
         try
         {
             await viewModel.StartAsync(mockIndex);

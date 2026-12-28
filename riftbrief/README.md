@@ -21,3 +21,6 @@ Erwartet wird RiftReview samt `.venv` unter `%USERPROFILE%\Projects\RiftReview`;
 
 ## 5. Patch-Hinweis
 36 Stunden nach einem neuen Patch erinnert eine Zeile daran, den Champion-Pool auf U.GG zu prüfen. „Erledigt“ blendet sie bis zum nächsten Patch aus.
+
+## 6. BananaSmite
+RiftBrief startet BananaSmite beim Öffnen mit, falls es installiert ist und noch nicht läuft. Es wird nichts in den Windows-Autostart eingetragen.
