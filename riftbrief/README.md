@@ -15,7 +15,7 @@ Alternativ in `config/appsettings.local.json` hinterlegen (ohne Key läuft der O
 - `matchup_memory.json` — Persönliche 1-Satz-Lektionen pro Gegner-Champion.
 
 ## 4. Automatisches Review nach Ranked-Matches
-Nach Solo/Duo- und Flex-Spielen startet RiftBrief `run_review.py` aus RiftReview und zeigt das Ergebnis als Statuszeile mit Button.
+Nach Solo/Duo- und Flex-Spielen startet RiftBrief `run_review.py` aus RiftReview und öffnet das fertige Review. In Champ Select oder im Spiel erscheint nur die Statuszeile mit Button.
 Erwartet wird RiftReview samt `.venv` unter `%USERPROFILE%\Projects\RiftReview`; abweichender Ort in `config/appsettings.local.json`:
 `{ "RiftReview": { "Directory": "D:\\Pfad\\RiftReview" } }`
 

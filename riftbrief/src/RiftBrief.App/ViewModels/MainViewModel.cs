@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Microsoft.Extensions.Logging;
 using RiftBrief.App.Converters;
+using RiftBrief.App.Services;
 using RiftBrief.Core.Ai;
 using RiftBrief.Core.Cache;
 using RiftBrief.Core.Config;
@@ -780,7 +781,17 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         });
     }
 
-    private void HandleReviewStatusChanged(ReviewStatus status) => RunOnUi(() => ReviewStatus = status);
+    private void HandleReviewStatusChanged(ReviewStatus status) => RunOnUi(() =>
+    {
+        ReviewStatus = status;
+
+        // Never cover champ select or a match; the button stays available there.
+        if (status.State == ReviewState.Ready &&
+            _coordinator.CurrentPhase is MatchSessionPhase.Idle or MatchSessionPhase.PostGame)
+        {
+            OpenReview();
+        }
+    });
 
     /// <summary>The app may run in the tray for days, so patches are also checked after startup.</summary>
     private async Task RunPatchHintLoopAsync(PatchHintService service, CancellationToken ct)
@@ -856,16 +867,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             return;
         }
 
-        try
-        {
-            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-        }
-        catch (Win32Exception)
-        {
-            // No application is associated with .md files.
-            Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { path } });
-        }
-
+        DocumentOpener.Open(path);
         _reviewService?.MarkReviewOpened(path);
     }
 
