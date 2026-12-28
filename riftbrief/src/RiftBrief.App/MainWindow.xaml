@@ -143,6 +143,11 @@
                                        Foreground="#94A3B8"
                                        VerticalAlignment="Center" />
                             <TextBlock Text="·" FontSize="11" Foreground="#475569" Margin="6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding KnowledgeStatusText}"
+                                       FontSize="11"
+                                       Foreground="#94A3B8"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="·" FontSize="11" Foreground="#475569" Margin="6,0" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding SoloRankText}"
                                        FontSize="11"
                                        Foreground="#94A3B8"

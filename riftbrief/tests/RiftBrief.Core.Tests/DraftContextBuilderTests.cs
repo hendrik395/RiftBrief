@@ -195,7 +195,9 @@ public sealed class DraftContextBuilderTests
         var roleEngine = new RolePredictionEngine(MerakiChampionPickRateProvider.CreateEmbeddedDefault());
         var builder = new DraftContextBuilder(dataDragon, configLoader, roleEngine);
         var catalog = ChampionProfileCatalog.LoadFromConfigDirectory(configLoader.ConfigDirectory);
-        var knowledgeProvider = new LocalKnowledgeProvider();
+        var knowledgeProvider = new LocalKnowledgeProvider(
+            getEnvironmentVariable: _ => null,
+            localAppDataDirectory: Path.Combine(Path.GetTempPath(), $"riftbrief_isolated_{Guid.NewGuid():N}"));
         var preScorer = new MatchPreScorer(catalog, knowledgeProvider: knowledgeProvider);
 
         var files = mockLoader.ListMockFiles();

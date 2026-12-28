@@ -9,6 +9,7 @@ using RiftBrief.Core.Config;
 using RiftBrief.Core.DataDragon;
 using RiftBrief.Core.Engine;
 using RiftBrief.Core.Formatting;
+using RiftBrief.Core.Knowledge;
 using RiftBrief.Core.Lcu;
 using RiftBrief.Core.Mocks;
 using RiftBrief.Core.Models;
@@ -44,6 +45,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private readonly IBriefingCoachClient _coachClient;
     private readonly MockDraftLoader _mockLoader;
     private readonly ICoreDataCache? _coreDataCache;
+    private readonly IKnowledgeSyncService? _knowledgeSyncService;
     private readonly ILogger<MainViewModel> _logger;
     private readonly SynchronizationContext? _uiContext;
 
@@ -53,12 +55,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private CancellationTokenSource? _liveDraftIconCts;
     private Task? _watcherTask;
     private Task? _liveGameWatcherTask;
+    private Task? _knowledgeSyncTask;
 
     private CockpitStatusPhase _statusPhase = CockpitStatusPhase.Waiting;
     private string _statusText = "Warte auf League Client...";
     private string _patchText = "Patch ...";
     private string _soloRankText = "SoloQ: PLATINUM";
     private volatile string? _cachedSoloRank;
+    private string _knowledgeStatusText = KnowledgeSyncService.OfflineStatusText;
     private string _latencyText = "—";
     private string _activeSourceLabel = "Standby";
     private string? _bannerMessage;
@@ -96,6 +100,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         get => _soloRankText;
         private set => SetProperty(ref _soloRankText, value);
+    }
+
+    public string KnowledgeStatusText
+    {
+        get => _knowledgeStatusText;
+        private set => SetProperty(ref _knowledgeStatusText, value);
     }
 
     public string LatencyText
@@ -209,7 +219,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         IBriefingCoachClient coachClient,
         MockDraftLoader mockLoader,
         ILogger<MainViewModel> logger,
-        ICoreDataCache? coreDataCache = null)
+        ICoreDataCache? coreDataCache = null,
+        IKnowledgeSyncService? knowledgeSyncService = null)
     {
         _configLoader = configLoader;
         _dataDragon = dataDragon;
@@ -224,8 +235,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _coachClient = coachClient;
         _mockLoader = mockLoader;
         _coreDataCache = coreDataCache;
+        _knowledgeSyncService = knowledgeSyncService;
         _logger = logger;
         _uiContext = SynchronizationContext.Current;
+        _knowledgeStatusText = _knowledgeSyncService is not null
+            ? KnowledgeSyncService.CheckingStatusText
+            : KnowledgeSyncService.OfflineStatusText;
 
         TestNextMockCommand = new RelayCommand(() => _ = RunMockAsync(null));
         ReloadPatchCommand = new RelayCommand(() => _ = ReloadPatchCacheAsync());
@@ -246,6 +261,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _appCts = new CancellationTokenSource();
         _appToken = _appCts.Token;
 
+        if (_knowledgeSyncService is not null)
+        {
+            _knowledgeSyncTask = Task.Run(() => SyncKnowledgeOnStartupAsync(_appToken));
+        }
+
         await ReloadPatchCacheAsync().ConfigureAwait(false);
 
         _watcherTask = Task.Run(() => _lcuWatcher.RunAsync(_appToken));
@@ -254,6 +274,30 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         if (startupMockIndex.HasValue)
         {
             await RunMockAsync(startupMockIndex.Value).ConfigureAwait(false);
+        }
+    }
+
+    private async Task SyncKnowledgeOnStartupAsync(CancellationToken ct)
+    {
+        if (_knowledgeSyncService is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var result = await _knowledgeSyncService.SyncOnceAsync(ct).ConfigureAwait(false);
+            var statusText = KnowledgeSyncService.FormatStatusText(result);
+            RunOnUi(() => KnowledgeStatusText = statusText);
+        }
+        catch (OperationCanceledException)
+        {
+            // App shutting down.
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Knowledge startup sync failed; continuing with offline playbook.");
+            RunOnUi(() => KnowledgeStatusText = KnowledgeSyncService.OfflineStatusText);
         }
     }
 

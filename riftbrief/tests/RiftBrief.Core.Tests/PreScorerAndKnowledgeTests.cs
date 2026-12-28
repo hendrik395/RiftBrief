@@ -237,7 +237,10 @@ public sealed class PreScorerAndKnowledgeTests
     [Fact]
     public void LocalKnowledgeProvider_LoadsRealKnowledgeFiles_AndExtractsOtpChampionSections()
     {
-        var provider = new LocalKnowledgeProvider();
+        var isolatedLocalAppData = Path.Combine(Path.GetTempPath(), $"riftbrief_isolated_appdata_{Guid.NewGuid():N}");
+        var provider = new LocalKnowledgeProvider(
+            getEnvironmentVariable: _ => null,
+            localAppDataDirectory: isolatedLocalAppData);
         var snapshot = provider.GetSnapshot();
 
         Assert.True(snapshot.IsLoaded);
@@ -257,6 +260,31 @@ public sealed class PreScorerAndKnowledgeTests
         Assert.Contains("Amumu", amumuSection);
 
         Assert.Null(provider.TryGetOtpChampionSection("NonExistentChampion"));
+
+        // Verify Google-Docs-exported bold headers (e.g. ## **PRIMARY OTP: Volibear** / ### **1\. Nocturne (...)**) also parse cleanly.
+        var gdocsDir = Path.Combine(Path.GetTempPath(), $"riftbrief_gdocs_otp_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(gdocsDir);
+        try
+        {
+            File.WriteAllText(
+                Path.Combine(gdocsDir, LocalKnowledgeProvider.OtpProfileFileName),
+                """
+                ## **PRIMARY OTP: Volibear**
+                - Clear: 02:58
+                ### **1\. Nocturne (Level-6-Rush)**
+                - Raptor-Start
+                """);
+            var gdocsProvider = new LocalKnowledgeProvider(gdocsDir);
+            Assert.NotNull(gdocsProvider.TryGetOtpChampionSection("Volibear"));
+            Assert.NotNull(gdocsProvider.TryGetOtpChampionSection("Nocturne"));
+        }
+        finally
+        {
+            if (Directory.Exists(gdocsDir))
+            {
+                Directory.Delete(gdocsDir, recursive: true);
+            }
+        }
     }
 
     [Fact]

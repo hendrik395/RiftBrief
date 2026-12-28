@@ -91,7 +91,15 @@ public partial class App : System.Windows.Application
             ChampionProfileCatalog.LoadFromConfigDirectory(sp.GetRequiredService<ConfigLoader>().ConfigDirectory));
         services.AddSingleton(sp =>
             MatchupOverridesCatalog.LoadOptionalFromConfigDirectory(sp.GetRequiredService<ConfigLoader>().ConfigDirectory));
-        services.AddSingleton<IKnowledgeProvider>(_ => new LocalKnowledgeProvider());
+        services.AddSingleton(_ => new LocalKnowledgeProvider());
+        services.AddSingleton<IKnowledgeProvider>(sp => sp.GetRequiredService<LocalKnowledgeProvider>());
+        services.AddSingleton<IKnowledgeSyncService>(sp =>
+        {
+            var knowledgeProvider = sp.GetRequiredService<LocalKnowledgeProvider>();
+            return new KnowledgeSyncService(
+                sp.GetRequiredService<ILogger<KnowledgeSyncService>>(),
+                onKnowledgeUpdated: knowledgeProvider.InvalidateCache);
+        });
 
         services.AddSingleton(sp =>
         {

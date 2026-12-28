@@ -11,20 +11,59 @@ public sealed partial class LocalKnowledgeProvider : IKnowledgeProvider
 {
     public const string PlaybookFileName = "s16_jungle_playbook.md";
     public const string OtpProfileFileName = "otp_champ_profile.md";
+    public const string KnowledgeDirEnvVar = "AI_KNOWLEDGE_DIR";
+    public const string ProjectFolderName = "LoL_Jungle";
     private const int MaxParentWalkLevels = 6;
 
     private readonly string? _explicitKnowledgeDirectory;
-    private readonly Lazy<KnowledgeSnapshot> _snapshot;
+    private readonly Func<string, string?> _getEnvironmentVariable;
+    private readonly string? _localAppDataDirectory;
+    private readonly string _baseDirectory;
+    private readonly object _snapshotLock = new();
+    private Lazy<KnowledgeSnapshot> _snapshot;
 
-    public LocalKnowledgeProvider(string? knowledgeDirectory = null)
+    public LocalKnowledgeProvider(
+        string? knowledgeDirectory = null,
+        Func<string, string?>? getEnvironmentVariable = null,
+        string? localAppDataDirectory = null,
+        string? baseDirectory = null)
     {
         _explicitKnowledgeDirectory = string.IsNullOrWhiteSpace(knowledgeDirectory)
             ? null
             : knowledgeDirectory.Trim();
-        _snapshot = new Lazy<KnowledgeSnapshot>(LoadSnapshot, LazyThreadSafetyMode.ExecutionAndPublication);
+        _getEnvironmentVariable = getEnvironmentVariable ?? Environment.GetEnvironmentVariable;
+        _localAppDataDirectory = localAppDataDirectory;
+        _baseDirectory = string.IsNullOrWhiteSpace(baseDirectory)
+            ? AppContext.BaseDirectory
+            : baseDirectory.Trim();
+        _snapshot = CreateLazySnapshot();
     }
 
-    public KnowledgeSnapshot GetSnapshot() => _snapshot.Value;
+    public KnowledgeSnapshot GetSnapshot()
+    {
+        Lazy<KnowledgeSnapshot> current;
+        lock (_snapshotLock)
+        {
+            current = _snapshot;
+        }
+
+        return current.Value;
+    }
+
+    /// <summary>
+    /// Invalidates the cached snapshot so the next read reloads local markdown files from disk.
+    /// Does not perform any I/O or network calls.
+    /// </summary>
+    public void InvalidateCache()
+    {
+        lock (_snapshotLock)
+        {
+            _snapshot = CreateLazySnapshot();
+        }
+    }
+
+    private Lazy<KnowledgeSnapshot> CreateLazySnapshot() =>
+        new(LoadSnapshot, LazyThreadSafetyMode.ExecutionAndPublication);
 
     public string? TryGetOtpChampionSection(string? championName)
     {
@@ -33,7 +72,7 @@ public sealed partial class LocalKnowledgeProvider : IKnowledgeProvider
             return null;
         }
 
-        var snapshot = _snapshot.Value;
+        var snapshot = GetSnapshot();
         if (!snapshot.IsLoaded || snapshot.OtpChampionSections.Count == 0)
         {
             return null;
@@ -81,27 +120,36 @@ public sealed partial class LocalKnowledgeProvider : IKnowledgeProvider
             IsLoaded: true,
             PlaybookMarkdown: playbook,
             OtpProfileMarkdown: otpProfile,
-            OtpChampionSections: sections);
+            OtpChampionSections: sections,
+            SourceDirectory: directory);
     }
 
-    private string? ResolveKnowledgeDirectory()
+    internal string? ResolveKnowledgeDirectory()
     {
         if (_explicitKnowledgeDirectory is not null)
         {
-            return Directory.Exists(_explicitKnowledgeDirectory) ? _explicitKnowledgeDirectory : null;
+            return SafeDirectoryExists(_explicitKnowledgeDirectory) ? _explicitKnowledgeDirectory : null;
         }
 
-        var baseCandidate = Path.Combine(AppContext.BaseDirectory, "knowledge");
-        if (Directory.Exists(baseCandidate))
+        // 1. Primary: %AI_KNOWLEDGE_DIR%\LoL_Jungle (if env var set), else %LOCALAPPDATA%\AI_Knowledge\LoL_Jungle
+        var primaryCandidate = ResolvePrimaryKnowledgeDirectory();
+        if (primaryCandidate is not null && HasKnowledgeFiles(primaryCandidate))
+        {
+            return primaryCandidate;
+        }
+
+        // 2. Fallback: local repo ./knowledge/ folder (base dir, then parent walk)
+        var baseCandidate = Path.Combine(_baseDirectory, "knowledge");
+        if (HasKnowledgeFiles(baseCandidate))
         {
             return baseCandidate;
         }
 
-        var current = new DirectoryInfo(AppContext.BaseDirectory).Parent;
+        var current = SafeGetParent(_baseDirectory);
         for (var level = 0; level < MaxParentWalkLevels && current is not null; level++)
         {
             var candidate = Path.Combine(current.FullName, "knowledge");
-            if (Directory.Exists(candidate))
+            if (HasKnowledgeFiles(candidate))
             {
                 return candidate;
             }
@@ -110,6 +158,71 @@ public sealed partial class LocalKnowledgeProvider : IKnowledgeProvider
         }
 
         return null;
+    }
+
+    private string? ResolvePrimaryKnowledgeDirectory()
+    {
+        var envRoot = _getEnvironmentVariable(KnowledgeDirEnvVar);
+        if (!string.IsNullOrWhiteSpace(envRoot))
+        {
+            return Path.Combine(envRoot.Trim(), ProjectFolderName);
+        }
+
+        var localAppData = _localAppDataDirectory
+            ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if (!string.IsNullOrWhiteSpace(localAppData))
+        {
+            return Path.Combine(localAppData.Trim(), "AI_Knowledge", ProjectFolderName);
+        }
+
+        return null;
+    }
+
+    private static bool HasKnowledgeFiles(string directory)
+    {
+        if (!SafeDirectoryExists(directory))
+        {
+            return false;
+        }
+
+        return SafeFileExists(Path.Combine(directory, PlaybookFileName)) ||
+               SafeFileExists(Path.Combine(directory, OtpProfileFileName));
+    }
+
+    private static bool SafeDirectoryExists(string path)
+    {
+        try
+        {
+            return Directory.Exists(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    private static bool SafeFileExists(string path)
+    {
+        try
+        {
+            return File.Exists(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    private static DirectoryInfo? SafeGetParent(string path)
+    {
+        try
+        {
+            return new DirectoryInfo(path).Parent;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
     }
 
     private static string ReadAllTextReadOnly(string path)
@@ -217,14 +330,14 @@ public sealed partial class LocalKnowledgeProvider : IKnowledgeProvider
 
     private static string CleanChampionHeaderName(string raw)
     {
-        var text = raw.Trim();
+        var text = raw.Trim().Trim('*').Trim();
         var parenIdx = text.IndexOf('(');
         if (parenIdx > 0)
         {
             text = text[..parenIdx].Trim();
         }
 
-        return text;
+        return text.Trim('*').Trim();
     }
 
     private static string NormalizeChampionKey(string input)
@@ -248,10 +361,10 @@ public sealed partial class LocalKnowledgeProvider : IKnowledgeProvider
             OtpProfileMarkdown: string.Empty,
             OtpChampionSections: new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase));
 
-    [GeneratedRegex(@"^##\s+PRIMARY\s+OTP:\s*(.+?)\s*$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^##\s+\*{0,2}PRIMARY\s+OTP:\s*(.+?)\*{0,2}\s*$", RegexOptions.IgnoreCase)]
     private static partial Regex PrimaryOtpHeaderRegex();
 
-    [GeneratedRegex(@"^###\s+\d+\.\s*(.+?)\s*$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^###\s+\*{0,2}\d+\\?\.\s*(.+?)\*{0,2}\s*$", RegexOptions.IgnoreCase)]
     private static partial Regex BackupOtpHeaderRegex();
 
     [GeneratedRegex(@"^(#{1,6})\s+")]
