@@ -62,7 +62,19 @@ public static partial class UiLabelFormatter
         (@"Ally high early lane prio", "Hohe eigene Early-Prio"),
         (@"Enemy high early lane prio", "Hohe Gegner-Early-Prio"),
         (@"Early curve mismatch", "Früher Kurven-Unterschied"),
+        (@"Enemy falls off late", "Gegner fällt spät ab"),
+        (@"Ally falls off late", "Eigener Champion fällt spät ab"),
+        (@"Stronger Lvl 4-6 stat scaling", "Stärkeres Lvl-4–6-Scaling"),
+        (@"Weaker Lvl 4-6 stat scaling", "Schwächeres Lvl-4–6-Scaling"),
+        (@"Mid-game spike", "Midgame-Spike"),
+        (@"Archetype matchup", "Archetyp-Matchup"),
+        (@"Matchup override", "Matchup-Anpassung"),
         (@"Fallback neutral profile used", "Neutrales Fallback-Profil"),
+
+        // Power-curve levels
+        (@"\bSTRONG\b", "Stark"),
+        (@"\bWEAK\b", "Schwach"),
+        (@"\bNEUTRAL\b", "Neutral"),
 
         // Generic LMH levels (applied last so specific phrases match first)
         (@"\bHIGH\b", "Hoch"),

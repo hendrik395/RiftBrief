@@ -373,10 +373,10 @@ public static class FallbackBriefingBuilder
         if (string.Equals(myChampion, "Volibear", StringComparison.OrdinalIgnoreCase) &&
             otpSection.Contains("02:58", StringComparison.OrdinalIgnoreCase))
         {
-            var warwickWarn = string.Equals(enemyChampion, "Warwick", StringComparison.OrdinalIgnoreCase)
-                ? " · ACHTUNG: Warwick im 1v1 strikt meiden / Cross-Map!"
-                : " · Ab Lvl 6 R-Tower-Dive auf Wave-Rebounds & Realized Spike (Dusk and Dawn) prüfen.";
-            return $"Volibear-OTP: Full Clear (Ref 02:58) zum 2:55-Scuttle, Q/E diszipliniert halten{warwickWarn}";
+            var focus = string.Equals(enemyChampion, "Warwick", StringComparison.OrdinalIgnoreCase)
+                ? "Warwick-1v1 strikt meiden (Cross-Map)"
+                : "ab Lvl 6 Tower-Dive prüfen";
+            return $"Volibear: Full Clear (02:58), Q/E halten, {focus}.";
         }
 
         if (otpSection.Contains("backtracken", StringComparison.OrdinalIgnoreCase))

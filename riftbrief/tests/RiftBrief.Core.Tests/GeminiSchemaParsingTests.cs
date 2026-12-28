@@ -511,6 +511,31 @@ public sealed class GeminiSchemaParsingTests
         Assert.Equal("⚠ Rohdaten (Kein API-Key)", UiLabelFormatter.FormatDegradedChip("Kein Gemini API-Key gesetzt"));
     }
 
+    [Theory]
+    [InlineData("Early curve mismatch (Jayce STRONG vs Kayle WEAK)", "Früher Kurven-Unterschied (Jayce Stark vs Kayle Schwach)")]
+    [InlineData("Mid-game spike (Ahri STRONG vs Lux NEUTRAL)", "Midgame-Spike (Ahri Stark vs Lux Neutral)")]
+    [InlineData("Enemy falls off late (Draven)", "Gegner fällt spät ab (Draven)")]
+    [InlineData("Ally falls off late (Draven)", "Eigener Champion fällt spät ab (Draven)")]
+    [InlineData("Stronger Lvl 4-6 stat scaling", "Stärkeres Lvl-4–6-Scaling")]
+    [InlineData("Weaker Lvl 4-6 stat scaling", "Schwächeres Lvl-4–6-Scaling")]
+    [InlineData("Archetype matchup (TANK_ENGAGE vs FARM_TEMPO)", "Archetyp-Matchup (Engage-Tank vs Farm/Tempo)")]
+    [InlineData("Matchup override (-0.5)", "Matchup-Anpassung ▼ Nachteil (-0.5)")]
+    public void UiLabelFormatter_TranslatesRemainingPreScorerDrivers(string raw, string expected) =>
+        Assert.Equal(expected, UiLabelFormatter.FormatText(raw));
+
+    [Theory]
+    [InlineData("Lillia", "Volibear: Full Clear (02:58), Q/E halten, ab Lvl 6 Tower-Dive prüfen.")]
+    [InlineData("Warwick", "Volibear: Full Clear (02:58), Q/E halten, Warwick-1v1 strikt meiden (Cross-Map).")]
+    public void BuildFromDossier_VolibearOtpTrigger_IsConciseAndKeepsWarwickWarning(string enemyJungler, string expected)
+    {
+        var dossier = CreateSampleDossier();
+        dossier.Jungle.EnemyChampion = enemyJungler;
+
+        var otp = FallbackBriefingBuilder.BuildFromDossier(dossier).PreGameChecklist.Single(i => i.Source == "OTP_PROFILE");
+
+        Assert.Equal(expected, otp.Trigger);
+    }
+
     [Fact]
     public async Task GenerateBriefingAsync_FlexEnemyDirection_ClampsHallucinatedCrossMapFreeToPrioDependent()
     {
