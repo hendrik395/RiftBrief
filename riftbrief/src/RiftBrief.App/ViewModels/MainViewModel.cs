@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using Microsoft.Extensions.Logging;
@@ -13,6 +14,7 @@ using RiftBrief.Core.Knowledge;
 using RiftBrief.Core.Lcu;
 using RiftBrief.Core.Mocks;
 using RiftBrief.Core.Models;
+using RiftBrief.Core.PostGame;
 using RiftBrief.Core.PreScoring;
 
 namespace RiftBrief.App.ViewModels;
@@ -46,6 +48,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private readonly MockDraftLoader _mockLoader;
     private readonly ICoreDataCache? _coreDataCache;
     private readonly IKnowledgeSyncService? _knowledgeSyncService;
+    private readonly PostGameReviewService? _reviewService;
     private readonly ILogger<MainViewModel> _logger;
     private readonly SynchronizationContext? _uiContext;
 
@@ -56,6 +59,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private Task? _watcherTask;
     private Task? _liveGameWatcherTask;
     private Task? _knowledgeSyncTask;
+    private Task? _reviewTask;
 
     private CockpitStatusPhase _statusPhase = CockpitStatusPhase.Waiting;
     private string _statusText = "Warte auf League Client...";
@@ -70,6 +74,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _isDegradedMode;
     private string? _degradedChipText;
     private PreGameBriefing? _briefing;
+    private ReviewStatus? _reviewStatus;
+    private bool _isInMatch;
 
     private IReadOnlyList<LiveDraftSlot> _liveAllySlots = [];
     private IReadOnlyList<LiveDraftSlot> _liveEnemySlots = [];
@@ -202,6 +208,25 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public bool MinimizeToTrayOnClose => _configLoader.LoadAppSettings().Features.MinimizeToTrayOnClose;
 
+    public ReviewStatus? ReviewStatus
+    {
+        get => _reviewStatus;
+        private set
+        {
+            if (SetProperty(ref _reviewStatus, value))
+            {
+                OnPropertyChanged(nameof(HasReviewStatus));
+                OnPropertyChanged(nameof(CanOpenReview));
+            }
+        }
+    }
+
+    /// <summary>Hidden during a match: the loading screen belongs to the briefing.</summary>
+    public bool HasReviewStatus => ReviewStatus is not null && !_isInMatch;
+    public bool CanOpenReview => ReviewStatus?.ReviewPath is not null;
+
+    public ICommand OpenReviewCommand { get; }
+    public ICommand RetryReviewCommand { get; }
     public ICommand TestNextMockCommand { get; }
     public ICommand ReloadPatchCommand { get; }
 
@@ -220,7 +245,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         MockDraftLoader mockLoader,
         ILogger<MainViewModel> logger,
         ICoreDataCache? coreDataCache = null,
-        IKnowledgeSyncService? knowledgeSyncService = null)
+        IKnowledgeSyncService? knowledgeSyncService = null,
+        PostGameReviewService? reviewService = null)
     {
         _configLoader = configLoader;
         _dataDragon = dataDragon;
@@ -236,12 +262,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _mockLoader = mockLoader;
         _coreDataCache = coreDataCache;
         _knowledgeSyncService = knowledgeSyncService;
+        _reviewService = reviewService;
         _logger = logger;
         _uiContext = SynchronizationContext.Current;
         _knowledgeStatusText = _knowledgeSyncService is not null
             ? KnowledgeSyncService.CheckingStatusText
             : KnowledgeSyncService.OfflineStatusText;
 
+        OpenReviewCommand = new RelayCommand(OpenReview);
+        RetryReviewCommand = new RelayCommand(() => _reviewService?.RequestProcessing());
         TestNextMockCommand = new RelayCommand(() => _ = RunMockAsync(null));
         ReloadPatchCommand = new RelayCommand(() => _ = ReloadPatchCacheAsync());
 
@@ -252,6 +281,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _coordinator.OnGameStartReached += HandleGameStartReached;
         _coordinator.OnMatchCancelled += HandleMatchCancelled;
         _coordinator.OnMatchEnded += HandleLiveMatchEnded;
+        _coordinator.OnPhaseChanged += HandleMatchPhaseChanged;
+        if (_reviewService is not null)
+        {
+            _reviewService.OnStatusChanged += HandleReviewStatusChanged;
+        }
+
         _liveGameWatcher.OnLiveMatchReady += HandleLiveMatchReady;
         _liveGameWatcher.OnLiveMatchEnded += HandleLiveMatchEnded;
     }
@@ -270,6 +305,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         _watcherTask = Task.Run(() => _lcuWatcher.RunAsync(_appToken));
         _liveGameWatcherTask = Task.Run(() => _liveGameWatcher.RunAsync(_appToken));
+
+        // A mock instance may run next to the installed app and must not start reviews twice.
+        if (_reviewService is not null && startupMockIndex is null)
+        {
+            _reviewTask = Task.Run(() => _reviewService.RunAsync(_appToken));
+        }
 
         if (startupMockIndex.HasValue)
         {
@@ -698,6 +739,35 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         });
     }
 
+    private void HandleMatchPhaseChanged(MatchSessionPhase phase)
+    {
+        RunOnUi(() =>
+        {
+            _isInMatch = phase is MatchSessionPhase.LoadingGame or MatchSessionPhase.InGame;
+            OnPropertyChanged(nameof(HasReviewStatus));
+        });
+    }
+
+    private void HandleReviewStatusChanged(ReviewStatus status) => RunOnUi(() => ReviewStatus = status);
+
+    private void OpenReview()
+    {
+        if (ReviewStatus?.ReviewPath is not { } path)
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Win32Exception)
+        {
+            // No application is associated with .md files.
+            Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { path } });
+        }
+    }
+
     private async Task ExecuteBriefingPipelineAsync(
         LcuSessionSnapshot snapshot,
         string fingerprint,
@@ -1006,6 +1076,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _coordinator.OnGameStartReached -= HandleGameStartReached;
         _coordinator.OnMatchCancelled -= HandleMatchCancelled;
         _coordinator.OnMatchEnded -= HandleLiveMatchEnded;
+        _coordinator.OnPhaseChanged -= HandleMatchPhaseChanged;
+        if (_reviewService is not null)
+        {
+            _reviewService.OnStatusChanged -= HandleReviewStatusChanged;
+        }
+
         _liveGameWatcher.OnLiveMatchReady -= HandleLiveMatchReady;
         _liveGameWatcher.OnLiveMatchEnded -= HandleLiveMatchEnded;
 

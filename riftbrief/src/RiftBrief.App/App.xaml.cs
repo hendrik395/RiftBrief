@@ -14,6 +14,7 @@ using RiftBrief.Core.Engine.RolePrediction;
 using RiftBrief.Core.Knowledge;
 using RiftBrief.Core.Lcu;
 using RiftBrief.Core.Mocks;
+using RiftBrief.Core.PostGame;
 using RiftBrief.Core.PreScoring;
 
 namespace RiftBrief.App;
@@ -22,11 +23,25 @@ public partial class App : System.Windows.Application
 {
     private ServiceProvider? _serviceProvider;
     private ILogger<App>? _logger;
+    private SingleInstanceGuard? _instanceGuard;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         RegisterGlobalExceptionHandlers();
+
+        // Mock runs are for development and may run next to the installed app.
+        var mockIndex = ParseMockArg(e.Args);
+        if (mockIndex is null)
+        {
+            _instanceGuard = new SingleInstanceGuard();
+            if (!_instanceGuard.IsFirstInstance)
+            {
+                _instanceGuard.ShowRunningInstance();
+                Shutdown();
+                return;
+            }
+        }
 
         var services = new ServiceCollection();
         ConfigureServices(services);
@@ -46,7 +61,8 @@ public partial class App : System.Windows.Application
         MainWindow = mainWindow;
         mainWindow.ShowWithoutStealingFocus();
 
-        var mockIndex = ParseMockArg(e.Args);
+        _instanceGuard?.OnShowRequested(() => Dispatcher.InvokeAsync(mainWindow.ShowFromTray));
+
         try
         {
             await viewModel.StartAsync(mockIndex);
@@ -60,6 +76,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         _serviceProvider?.Dispose();
+        _instanceGuard?.Dispose();
         base.OnExit(e);
     }
 
@@ -143,6 +160,17 @@ public partial class App : System.Windows.Application
                 sp.GetRequiredService<ILogger<GeminiCoachClient>>(),
                 sp.GetRequiredService<IKnowledgeProvider>());
         });
+
+        services.AddSingleton<IRiftReviewRunner>(sp => new RiftReviewRunner(
+            sp.GetRequiredService<AppSettings>().RiftReview.Directory,
+            sp.GetRequiredService<ILogger<RiftReviewRunner>>()));
+        services.AddSingleton(sp => new PostGameReviewService(
+            sp.GetRequiredService<MatchSessionCoordinator>(),
+            sp.GetRequiredService<ILcuGameflowProvider>(),
+            sp.GetRequiredService<IRiftReviewRunner>(),
+            new PendingReviewStore(),
+            sp.GetRequiredService<AppSettings>().Region,
+            sp.GetRequiredService<ILogger<PostGameReviewService>>()));
 
         services.AddSingleton<WindowStateService>();
         services.AddSingleton<TrayIconService>();

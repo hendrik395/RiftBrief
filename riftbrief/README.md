@@ -13,3 +13,8 @@ Alternativ in `config/appsettings.local.json` hinterlegen (ohne Key läuft der O
 - `champion_pool.json` — Aktiver Champion-Pool & Stance-/Build-Profile (Start: Volibear).
 - `patch_delta.md` — Aktuelle Patch-Notizen (max. 25 Zeilen / 1.500 Zeichen).
 - `matchup_memory.json` — Persönliche 1-Satz-Lektionen pro Gegner-Champion.
+
+## 4. Automatisches Review nach Ranked-Matches
+Nach Solo/Duo- und Flex-Spielen startet RiftBrief `run_review.py` aus RiftReview und zeigt das Ergebnis als Statuszeile mit Button.
+Erwartet wird RiftReview samt `.venv` unter `%USERPROFILE%\Projects\RiftReview`; abweichender Ort in `config/appsettings.local.json`:
+`{ "RiftReview": { "Directory": "D:\\Pfad\\RiftReview" } }`

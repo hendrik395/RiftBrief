@@ -62,20 +62,10 @@ public sealed class LcuGameflowProvider : ILcuGameflowProvider, IDisposable
             var (localPuuid, localSummonerId) = await GetOrFetchLocalIdentityAsync(credentials, basicAuth, ct)
                 .ConfigureAwait(false);
 
-            var sessionUri = new Uri($"https://127.0.0.1:{credentials.Port}/lol-gameflow/v1/session");
-            LcuWebSocketWatcher.EnsureLoopbackHost(sessionUri);
-
-            using var request = new HttpRequestMessage(HttpMethod.Get, sessionUri);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Basic", basicAuth);
-
-            using var response = await _httpClient.SendAsync(request, ct).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode)
-            {
-                return null;
-            }
-
-            var json = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
-            return TryParseGameflowSessionJson(json, localPuuid, localSummonerId, fallbackLocalChampionId);
+            var json = await FetchSessionJsonAsync(credentials, basicAuth, ct).ConfigureAwait(false);
+            return json is null
+                ? null
+                : TryParseGameflowSessionJson(json, localPuuid, localSummonerId, fallbackLocalChampionId);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -86,6 +76,69 @@ public sealed class LcuGameflowProvider : ILcuGameflowProvider, IDisposable
             _logger.LogDebug(ex, "Could not read LCU /lol-gameflow/v1/session.");
             return null;
         }
+    }
+
+    public async Task<LcuMatchIdentity?> TryGetMatchIdentityAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            var credentials = await _connectionProvider.TryGetCredentialsAsync(ct).ConfigureAwait(false);
+            if (credentials is null)
+            {
+                return null;
+            }
+
+            var basicAuth = Convert.ToBase64String(Encoding.ASCII.GetBytes($"riot:{credentials.AuthToken}"));
+            var json = await FetchSessionJsonAsync(credentials, basicAuth, ct).ConfigureAwait(false);
+            return json is null ? null : TryParseMatchIdentity(json);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Could not read the match identity from the LCU.");
+            return null;
+        }
+    }
+
+    public static LcuMatchIdentity? TryParseMatchIdentity(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object ||
+                !doc.RootElement.TryGetProperty("gameData", out var gameData) ||
+                gameData.ValueKind != JsonValueKind.Object ||
+                !gameData.TryGetProperty("queue", out var queue) ||
+                queue.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+
+            var gameId = GetInt64(gameData, "gameId");
+            var queueId = GetInt32(queue, "id");
+            return gameId > 0 && queueId > 0 ? new LcuMatchIdentity(gameId, queueId) : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private async Task<string?> FetchSessionJsonAsync(LcuCredentials credentials, string basicAuth, CancellationToken ct)
+    {
+        var sessionUri = new Uri($"https://127.0.0.1:{credentials.Port}/lol-gameflow/v1/session");
+        LcuWebSocketWatcher.EnsureLoopbackHost(sessionUri);
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, sessionUri);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Basic", basicAuth);
+
+        using var response = await _httpClient.SendAsync(request, ct).ConfigureAwait(false);
+        return response.IsSuccessStatusCode
+            ? await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false)
+            : null;
     }
 
     private async Task<(string? Puuid, long SummonerId)> GetOrFetchLocalIdentityAsync(

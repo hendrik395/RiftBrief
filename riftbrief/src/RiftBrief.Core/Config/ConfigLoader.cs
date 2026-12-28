@@ -59,6 +59,11 @@ public sealed class ConfigLoader
                         settings.Gemini.ApiKey = local.Gemini.ApiKey.Trim();
                 }
 
+                if (!string.IsNullOrWhiteSpace(local.RiftReview?.Directory))
+                {
+                    settings.RiftReview.Directory = local.RiftReview.Directory.Trim();
+                }
+
                 if (local.Features is not null)
                 {
                     if (local.Features.MinimizeToTrayOnClose.HasValue)
@@ -145,6 +150,7 @@ public sealed class ConfigLoader
         public string? Region { get; set; }
         public string? DefaultSoloRank { get; set; }
         public FeatureFlagsOverride? Features { get; set; }
+        public RiftReviewOverride? RiftReview { get; set; }
     }
 
     private sealed class GeminiOverride
@@ -153,6 +159,11 @@ public sealed class ConfigLoader
         public int? TimeoutMs { get; set; }
         public double? Temperature { get; set; }
         public string? ApiKey { get; set; }
+    }
+
+    private sealed class RiftReviewOverride
+    {
+        public string? Directory { get; set; }
     }
 
     private sealed class FeatureFlagsOverride
