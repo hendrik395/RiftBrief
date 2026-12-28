@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
 using RiftBrief.Core.Lcu;
@@ -35,6 +36,9 @@ public sealed class PostGameReviewService : IDisposable
     // Aborted loading screens leave an ID that never gets a match at Riot.
     private static readonly TimeSpan MaxPendingAge = TimeSpan.FromDays(3);
 
+    // Failures can come from the RiftReview setup, so they get more time to be fixed.
+    private static readonly TimeSpan MaxFailedAge = TimeSpan.FromDays(14);
+
     private readonly MatchSessionCoordinator _coordinator;
     private readonly ILcuGameflowProvider _gameflowProvider;
     private readonly IRiftReviewRunner _runner;
@@ -42,10 +46,12 @@ public sealed class PostGameReviewService : IDisposable
     private readonly string _platformId;
     private readonly ILogger<PostGameReviewService> _logger;
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
+    private readonly Func<bool> _isGameRunning;
     private readonly Channel<bool> _signal = Channel.CreateBounded<bool>(
         new BoundedChannelOptions(1) { FullMode = BoundedChannelFullMode.DropWrite });
 
     private volatile string? _activeMatchId;
+    private volatile string? _unopenedReviewPath;
 
     public event Action<ReviewStatus>? OnStatusChanged;
 
@@ -56,7 +62,8 @@ public sealed class PostGameReviewService : IDisposable
         PendingReviewStore store,
         string region,
         ILogger<PostGameReviewService> logger,
-        Func<TimeSpan, CancellationToken, Task>? delay = null)
+        Func<TimeSpan, CancellationToken, Task>? delay = null,
+        Func<bool>? isGameRunning = null)
     {
         _coordinator = coordinator;
         _gameflowProvider = gameflowProvider;
@@ -65,6 +72,7 @@ public sealed class PostGameReviewService : IDisposable
         _platformId = ToPlatformId(region);
         _logger = logger;
         _delay = delay ?? Task.Delay;
+        _isGameRunning = isGameRunning ?? IsGameProcessRunning;
 
         _coordinator.OnGameStartReached += HandleGameStart;
         _coordinator.OnPhaseChanged += HandlePhaseChanged;
@@ -86,6 +94,15 @@ public sealed class PostGameReviewService : IDisposable
 
     /// <summary>Works off pending matches now, e.g. after the user renewed the Riot key.</summary>
     public void RequestProcessing() => _signal.Writer.TryWrite(true);
+
+    /// <summary>Until this call, later status messages keep offering the finished review.</summary>
+    public void MarkReviewOpened(string path)
+    {
+        if (_unopenedReviewPath == path)
+        {
+            _unopenedReviewPath = null;
+        }
+    }
 
     public async Task RunAsync(CancellationToken ct)
     {
@@ -116,14 +133,25 @@ public sealed class PostGameReviewService : IDisposable
     /// <summary>Returns true if a match is not available at Riot yet and should be retried later.</summary>
     public async Task<bool> ProcessPendingAsync(CancellationToken ct)
     {
-        var inMatch = _coordinator.CurrentPhase is MatchSessionPhase.LoadingGame or MatchSessionPhase.InGame;
         var pending = (await _store.LoadAsync(ct).ConfigureAwait(false))
-            .Where(r => !inMatch || r.MatchId != _activeMatchId)
             .OrderBy(r => r.CapturedUtc)
             .ToList();
+
+        // Without a client connection the phase is Idle although the match may still be running.
+        // No end-of-game event is guaranteed then, so that match is checked again later.
+        var phase = _coordinator.CurrentPhase;
+        var inMatch = phase is MatchSessionPhase.LoadingGame or MatchSessionPhase.InGame;
+        var runsUnobserved = !inMatch && phase != MatchSessionPhase.PostGame && pending.Count > 0 && _isGameRunning();
+        var retryLater = runsUnobserved;
+        if (inMatch || runsUnobserved)
+        {
+            var runningMatchId = (inMatch ? _activeMatchId : null) ?? pending.LastOrDefault()?.MatchId;
+            pending.RemoveAll(r => r.MatchId == runningMatchId);
+        }
+
         if (pending.Count == 0)
         {
-            return false;
+            return retryLater;
         }
 
         if (!_runner.IsAvailable)
@@ -132,7 +160,6 @@ public sealed class PostGameReviewService : IDisposable
             return false;
         }
 
-        var retryLater = false;
         foreach (var review in pending)
         {
             var matchId = review.MatchId;
@@ -142,29 +169,28 @@ public sealed class PostGameReviewService : IDisposable
                 continue;
             }
 
-            if (DateTimeOffset.UtcNow - review.CapturedUtc > MaxPendingAge)
-            {
-                _logger.LogInformation("Dropping {MatchId}: no review possible for {Days} days.", matchId, MaxPendingAge.Days);
-                await _store.RemoveAsync(matchId, ct).ConfigureAwait(false);
-                continue;
-            }
+            // Age only counts after another attempt: the Riot key may have been invalid until now.
+            var age = DateTimeOffset.UtcNow - review.CapturedUtc;
 
             // Only the newest match can still be on its way into Riot's index.
-            var backoff = ReferenceEquals(review, pending[^1]) ? RiotIndexBackoff : [];
+            var backoff = ReferenceEquals(review, pending[^1]) && age <= MaxPendingAge ? RiotIndexBackoff : [];
             var outcome = await RunWithBackoffAsync(matchId, backoff, ct).ConfigureAwait(false);
             switch (outcome)
             {
                 case ReviewRunOutcome.Completed:
                     await _store.RemoveAsync(matchId, ct).ConfigureAwait(false);
-                    Publish(
-                        ReviewState.Ready,
-                        $"Review fertig: {_runner.DescribeMatch(matchId)}",
-                        _runner.GetReviewPath(matchId));
+                    _unopenedReviewPath = _runner.GetReviewPath(matchId);
+                    Publish(ReviewState.Ready, $"Review fertig: {_runner.DescribeMatch(matchId)}");
                     break;
 
                 case ReviewRunOutcome.NotReviewable:
                     await _store.RemoveAsync(matchId, ct).ConfigureAwait(false);
                     Publish(ReviewState.Skipped, "Kein Review: Remake, nicht Jungle gespielt oder Daten unbrauchbar");
+                    break;
+
+                case ReviewRunOutcome.NotAvailableYet when age > MaxPendingAge:
+                    await _store.RemoveAsync(matchId, ct).ConfigureAwait(false);
+                    Publish(ReviewState.Skipped, $"Kein Review: {matchId} ist bei Riot nicht verfügbar");
                     break;
 
                 case ReviewRunOutcome.NotAvailableYet:
@@ -178,6 +204,12 @@ public sealed class PostGameReviewService : IDisposable
                     return false;
 
                 default:
+                    if (age > MaxFailedAge)
+                    {
+                        _logger.LogWarning("Dropping {MatchId}: still failing after {Days} days.", matchId, MaxFailedAge.Days);
+                        await _store.RemoveAsync(matchId, ct).ConfigureAwait(false);
+                    }
+
                     Publish(ReviewState.Failed, "Review fehlgeschlagen");
                     break;
             }
@@ -272,8 +304,27 @@ public sealed class PostGameReviewService : IDisposable
         }
     }
 
-    private void Publish(ReviewState state, string text, string? reviewPath = null)
-        => OnStatusChanged?.Invoke(new ReviewStatus(state, text, reviewPath));
+    private void Publish(ReviewState state, string text)
+    {
+        var path = _unopenedReviewPath;
+        if (path is not null && state != ReviewState.Ready)
+        {
+            text += " (letztes Review liegt bereit)";
+        }
+
+        OnStatusChanged?.Invoke(new ReviewStatus(state, text, path));
+    }
+
+    private static bool IsGameProcessRunning()
+    {
+        var processes = Process.GetProcessesByName("League of Legends");
+        foreach (var process in processes)
+        {
+            process.Dispose();
+        }
+
+        return processes.Length > 0;
+    }
 
     public void Dispose()
     {

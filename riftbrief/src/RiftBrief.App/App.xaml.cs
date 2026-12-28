@@ -43,6 +43,36 @@ public partial class App : System.Windows.Application
             }
         }
 
+        MainViewModel viewModel;
+        try
+        {
+            viewModel = ComposeAndShow();
+        }
+        catch (Exception ex)
+        {
+            // Without a window or tray icon the process would be invisible and block every later start.
+            _logger?.LogCritical(ex, "RiftBrief could not start.");
+            System.Windows.MessageBox.Show(
+                $"RiftBrief konnte nicht starten. Häufige Ursache ist ein Fehler in einer Datei im Ordner config.\n\n{ex.Message}",
+                "RiftBrief",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(1);
+            return;
+        }
+
+        try
+        {
+            await viewModel.StartAsync(mockIndex);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(ex, "Error during RiftBrief startup.");
+        }
+    }
+
+    private MainViewModel ComposeAndShow()
+    {
         var services = new ServiceCollection();
         ConfigureServices(services);
         _serviceProvider = services.BuildServiceProvider();
@@ -62,15 +92,7 @@ public partial class App : System.Windows.Application
         mainWindow.ShowWithoutStealingFocus();
 
         _instanceGuard?.OnShowRequested(() => Dispatcher.InvokeAsync(mainWindow.ShowFromTray));
-
-        try
-        {
-            await viewModel.StartAsync(mockIndex);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error during RiftBrief startup.");
-        }
+        return viewModel;
     }
 
     protected override void OnExit(ExitEventArgs e)

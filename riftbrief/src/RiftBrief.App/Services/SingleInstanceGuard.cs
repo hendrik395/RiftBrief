@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace RiftBrief.App.Services;
 
 /// <summary>
@@ -6,6 +8,7 @@ namespace RiftBrief.App.Services;
 /// </summary>
 public sealed class SingleInstanceGuard : IDisposable
 {
+    private const int AnyProcess = -1; // ASFW_ANY
     private const string MutexName = @"Local\RiftBrief.App.SingleInstance";
     private const string ShowEventName = @"Local\RiftBrief.App.ShowWindow";
 
@@ -22,7 +25,12 @@ public sealed class SingleInstanceGuard : IDisposable
         IsFirstInstance = createdNew;
     }
 
-    public void ShowRunningInstance() => _showEvent.Set();
+    public void ShowRunningInstance()
+    {
+        // Only this process, just started by the user, may pass on the right to take the foreground.
+        AllowSetForegroundWindow(AnyProcess);
+        _showEvent.Set();
+    }
 
     /// <summary>Invokes the callback on a pool thread whenever another start was attempted.</summary>
     public void OnShowRequested(Action callback)
@@ -35,4 +43,8 @@ public sealed class SingleInstanceGuard : IDisposable
         _showEvent.Dispose();
         _mutex.Dispose();
     }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AllowSetForegroundWindow(int processId);
 }

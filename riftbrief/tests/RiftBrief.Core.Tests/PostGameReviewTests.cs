@@ -18,6 +18,7 @@ public sealed class PostGameReviewTests : IDisposable
     private readonly PostGameReviewService _service;
     private readonly List<ReviewStatus> _statuses = [];
     private readonly List<TimeSpan> _delays = [];
+    private bool _gameRunning;
 
     public PostGameReviewTests()
     {
@@ -32,7 +33,8 @@ public sealed class PostGameReviewTests : IDisposable
             {
                 _delays.Add(delay);
                 return Task.CompletedTask;
-            });
+            },
+            () => _gameRunning);
         _service.OnStatusChanged += _statuses.Add;
     }
 
@@ -156,9 +158,8 @@ public sealed class PostGameReviewTests : IDisposable
     }
 
     [Fact]
-    public async Task ExistingReviewOrExpiredMatch_IsDroppedWithoutRun()
+    public async Task ExistingReview_IsDroppedWithoutRun()
     {
-        await AddAsync("EUW1_1", hoursAgo: 24 * 4);
         await AddAsync("EUW1_2");
         await File.WriteAllTextAsync(_runner.GetReviewPath("EUW1_2"), "done");
 
@@ -166,6 +167,72 @@ public sealed class PostGameReviewTests : IDisposable
 
         Assert.Empty(_runner.Runs);
         Assert.Empty(await _store.LoadAsync());
+    }
+
+    [Theory]
+    [InlineData(4, ReviewRunOutcome.Completed, 0)]
+    [InlineData(4, ReviewRunOutcome.NotAvailableYet, 0)]
+    [InlineData(4, ReviewRunOutcome.KeyInvalid, 1)]
+    [InlineData(4, ReviewRunOutcome.Failed, 1)]
+    [InlineData(15, ReviewRunOutcome.Failed, 0)]
+    public async Task OldMatch_IsTriedOnceBeforeItMayBeDropped(int days, ReviewRunOutcome outcome, int remaining)
+    {
+        await AddAsync("EUW1_1", hoursAgo: 24 * days);
+        _runner.Default = outcome;
+
+        Assert.False(await _service.ProcessPendingAsync(CancellationToken.None));
+
+        Assert.Single(_runner.Runs);
+        Assert.Equal(remaining, (await _store.LoadAsync()).Count);
+    }
+
+    [Fact]
+    public async Task FinishedReview_StaysAvailableUntilOpened()
+    {
+        await AddAsync("EUW1_1", hoursAgo: 1);
+        await AddAsync("EUW1_2");
+        _runner.Outcomes.Enqueue(ReviewRunOutcome.Failed);
+        await _service.ProcessPendingAsync(CancellationToken.None);
+        var path = _runner.GetReviewPath("EUW1_2");
+        Assert.Equal(ReviewState.Ready, _statuses[^1].State);
+
+        // The older match is retried and fails again.
+        _runner.Default = ReviewRunOutcome.Failed;
+        await _service.ProcessPendingAsync(CancellationToken.None);
+        Assert.Equal(ReviewState.Failed, _statuses[^1].State);
+        Assert.Equal(path, _statuses[^1].ReviewPath);
+
+        _service.MarkReviewOpened(path);
+        await _service.ProcessPendingAsync(CancellationToken.None);
+        Assert.Null(_statuses[^1].ReviewPath);
+    }
+
+    [Fact]
+    public async Task ConnectionLostOrRestartDuringMatch_WaitsUntilGameHasEnded()
+    {
+        await AddAsync("EUW1_1", hoursAgo: 1);
+        await AddAsync("EUW1_2");
+        _gameRunning = true;
+
+        Assert.True(await _service.ProcessPendingAsync(CancellationToken.None));
+        Assert.Equal(["EUW1_1"], _runner.Runs);
+
+        _gameRunning = false;
+        await _service.ProcessPendingAsync(CancellationToken.None);
+        Assert.Equal(["EUW1_1", "EUW1_2"], _runner.Runs);
+    }
+
+    [Fact]
+    public void Job_EndsProcessWhenHandleCloses()
+    {
+        using var process = Process.Start(new ProcessStartInfo("ping.exe", "-n 30 127.0.0.1") { CreateNoWindow = true })!;
+        var job = new ChildProcessJob();
+        Assert.True(job.TryAssign(process));
+        Assert.False(process.HasExited);
+
+        job.Dispose();
+
+        Assert.True(process.WaitForExit(5000));
     }
 
     [Fact]

@@ -37,6 +37,9 @@ public sealed class RiftReviewRunner : IRiftReviewRunner
     // RiftReview may wait 2 x 120 s for Riot rate limits, plus knowledge sync and Gemini.
     private static readonly TimeSpan RunTimeout = TimeSpan.FromMinutes(6);
 
+    // Never disposed: Windows closes the handle with RiftBrief and thereby ends a running review.
+    private static readonly Lazy<ChildProcessJob> Job = new();
+
     private readonly string _directory;
     private readonly string _pythonPath;
     private readonly string _scriptPath;
@@ -127,6 +130,7 @@ public sealed class RiftReviewRunner : IRiftReviewRunner
         try
         {
             process.Start();
+            Job.Value.TryAssign(process);
         }
         catch (Win32Exception ex)
         {

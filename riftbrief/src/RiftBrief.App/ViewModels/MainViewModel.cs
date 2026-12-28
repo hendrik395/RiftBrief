@@ -865,6 +865,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             // No application is associated with .md files.
             Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { path } });
         }
+
+        _reviewService?.MarkReviewOpened(path);
     }
 
     private async Task ExecuteBriefingPipelineAsync(
