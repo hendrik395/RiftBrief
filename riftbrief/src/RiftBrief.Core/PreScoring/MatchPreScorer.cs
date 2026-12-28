@@ -388,6 +388,7 @@ public sealed class MatchPreScorer
         }
 
         var (primaryLane, primaryReason) = SelectPrimaryTargetLane(lanes);
+        var pathing = ComputeScuttlePathing(primaryLane, enemy.Profile.ClearPattern, lanes);
 
         return new JungleMatchupDossier
         {
@@ -402,9 +403,71 @@ public sealed class MatchPreScorer
             LateLvl7Plus = CreateVerdict(lateScore, lateDrivers),
             PrimaryTargetLane = primaryLane,
             PrimaryTargetReason = primaryReason,
+            OwnExpectedDirection = pathing.OwnDirection,
+            OwnEndSide = pathing.OwnEndSide,
+            EnemyExpectedDirection = pathing.EnemyDirection,
+            EnemyEndSide = pathing.EnemyEndSide,
+            ScuttlePathingRelation = pathing.Relation,
             OverrideNote = string.IsNullOrWhiteSpace(ov?.Note) ? null : ov.Note,
             UsedFallbackProfile = usedFallback
         };
+    }
+
+    public static (string OwnDirection, string OwnEndSide, string EnemyDirection, string EnemyEndSide, string Relation)
+        ComputeScuttlePathing(
+            string primaryTargetLane,
+            string? enemyClearPattern,
+            IReadOnlyDictionary<string, LaneMatchupDossier> lanes)
+    {
+        var normalizedOwnTarget = (primaryTargetLane ?? string.Empty).Trim().ToUpperInvariant();
+        var ownEndSide = normalizedOwnTarget == "TOP" ? "TOP" : "BOT";
+        var ownDirection = ownEndSide == "TOP" ? "BOT -> TOP" : "TOP -> BOT";
+
+        var enemyTargetLane = SelectExpectedEnemyTargetLane(lanes);
+        string enemyDirection;
+        string enemyEndSide;
+        if (string.Equals(enemyClearPattern, "FLEX_CLEAR", StringComparison.OrdinalIgnoreCase))
+        {
+            enemyDirection = "FLEX";
+            enemyEndSide = "FLEX";
+        }
+        else if (enemyTargetLane == "TOP")
+        {
+            enemyDirection = "BOT -> TOP";
+            enemyEndSide = "TOP";
+        }
+        else
+        {
+            enemyDirection = "TOP -> BOT";
+            enemyEndSide = "BOT";
+        }
+
+        var relation = enemyEndSide == "FLEX"
+            ? "FLEX"
+            : string.Equals(ownEndSide, enemyEndSide, StringComparison.Ordinal)
+                ? "SAME_SIDE"
+                : "CROSS_MAP";
+
+        return (ownDirection, ownEndSide, enemyDirection, enemyEndSide, relation);
+    }
+
+    private static string SelectExpectedEnemyTargetLane(IReadOnlyDictionary<string, LaneMatchupDossier> lanes)
+    {
+        // Enemy jungler naturally gravitates toward volatile lanes or lanes where our laners push/have prio; default BOT per S16.
+        if (lanes.TryGetValue("TOP", out var top) &&
+            lanes.TryGetValue("BOT", out var bot))
+        {
+            var topThreat = (string.Equals(top.Volatility, "HIGH", StringComparison.OrdinalIgnoreCase) ? 15 : 0) +
+                            (string.Equals(top.EarlyLvl1To3.Verdict, "ALLY_PRIO", StringComparison.OrdinalIgnoreCase) ? 10 : 0);
+            var botThreat = (string.Equals(bot.Volatility, "HIGH", StringComparison.OrdinalIgnoreCase) ? 15 : 0) +
+                            (string.Equals(bot.EarlyLvl1To3.Verdict, "ALLY_PRIO", StringComparison.OrdinalIgnoreCase) ? 10 : 0) + 5;
+            if (topThreat > botThreat)
+            {
+                return "TOP";
+            }
+        }
+
+        return "BOT";
     }
 
     private static string FormatOverrideDriver(double delta) =>

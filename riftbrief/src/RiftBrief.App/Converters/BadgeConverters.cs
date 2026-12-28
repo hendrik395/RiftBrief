@@ -23,12 +23,19 @@ public sealed class BadgeBackgroundConverter : IValueConverter
         var text = BrushHelper.NormalizeBadgeKey(value?.ToString());
         var hex = text switch
         {
-            "HOCH" or "GANK: HOCH" or "DU GEWINNST" or "EARLY DRUCK" or "CONTESTEN" => "#163326",
-            "TOP → BOT" or "BOT → TOP" or "WIR DRÜCKEN →" => "#132D3E",
-            "MITTEL" or "GANK: MITTEL" or "SKILL-MATCHUP" or "AUSGEGLICHEN" or "FLEX / INVADE" or "NUR MIT PRIO" => "#362811",
-            "MEIDEN" or "OUTSCALING" or "← GEGNER DRÜCKT" or "MEIDEN / CROSS-MAP" => "#3A191D",
-            "IGNORIEREN" or "WEAKSIDE" or "AUSGEGLICHEN ↔" => "#212A34",
-            _ => "#1E293B"
+            // Blue: Own team / own prio / own pathing
+            "◀ WIR" or "ALLY_PRIO" or "TOP → BOT" or "BOT → TOP" or "TOP -> BOT" or "BOT -> TOP" => "#132D3E",
+            // Red: Enemy prio / enemy identity
+            "GEGNER ▶" or "ENEMY_PRIO" => "#3A191D",
+            // Green: Target lane / clear free scuttle or contest opportunity
+            "ZIEL" or "2:55 CONTESTEN" or "CONTEST" or "CROSS-MAP · FREE BOT" or "CROSS-MAP · FREE TOP" or "CROSS_MAP_FREE" => "#163326",
+            _ when text.StartsWith("ZIEL:", StringComparison.Ordinal) => "#163326",
+            // Amber: Warnings, scuttle caution, strategic mode tags
+            "2:55 NUR MIT PRIO" or "PRIO_DEPENDENT" or "2:55 AVOID/TRADE" or "AVOID_CROSSMAP" or "FLEX"
+                or "VOLATILE-LANE-SNOWBALL" or "INVADE" or "CROSS-MAP / DRAGON" or "MIRROR / COUNTER-GANK" => "#362811",
+            // Gray: Neutral / meta
+            "EVEN" => "#212A34",
+            _ => "#212A34"
         };
 
         return BrushHelper.FromHex(hex);
@@ -45,17 +52,45 @@ public sealed class BadgeForegroundConverter : IValueConverter
         var text = BrushHelper.NormalizeBadgeKey(value?.ToString());
         var hex = text switch
         {
-            "HOCH" or "GANK: HOCH" or "DU GEWINNST" or "EARLY DRUCK" or "CONTESTEN" => "#22C55E",
-            "TOP → BOT" or "BOT → TOP" or "WIR DRÜCKEN →" => "#38BDF8",
-            "MITTEL" or "GANK: MITTEL" or "SKILL-MATCHUP" or "AUSGEGLICHEN" or "FLEX / INVADE" or "← GEGNER DRÜCKT" or "NUR MIT PRIO" => "#F59E0B",
-            "MEIDEN" or "OUTSCALING" or "MEIDEN / CROSS-MAP" => "#EF4444",
-            "IGNORIEREN" or "WEAKSIDE" => "#94A3B8",
-            "AUSGEGLICHEN ↔" => "#CBD5E1",
-            _ => "#E2E8F0"
+            // Blue: Own team / own prio / own pathing
+            "◀ WIR" or "ALLY_PRIO" or "TOP → BOT" or "BOT → TOP" or "TOP -> BOT" or "BOT -> TOP" => "#38BDF8",
+            // Red: Enemy prio / enemy identity
+            "GEGNER ▶" or "ENEMY_PRIO" => "#F87171",
+            // Green: Target lane / clear free scuttle or contest opportunity
+            "ZIEL" or "2:55 CONTESTEN" or "CONTEST" or "CROSS-MAP · FREE BOT" or "CROSS-MAP · FREE TOP" or "CROSS_MAP_FREE" => "#22C55E",
+            _ when text.StartsWith("ZIEL:", StringComparison.Ordinal) => "#22C55E",
+            // Amber: Warnings, scuttle caution, strategic mode tags
+            "2:55 NUR MIT PRIO" or "PRIO_DEPENDENT" or "2:55 AVOID/TRADE" or "AVOID_CROSSMAP" or "FLEX"
+                or "VOLATILE-LANE-SNOWBALL" or "INVADE" or "CROSS-MAP / DRAGON" or "MIRROR / COUNTER-GANK" => "#F59E0B",
+            // Gray: Neutral / meta
+            "EVEN" => "#94A3B8",
+            _ => "#CBD5E1"
         };
 
         return BrushHelper.FromHex(hex);
     }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+public sealed class GankabilityToBrushConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var score = value is int i ? i : 0;
+        var hex = score >= 75 ? "#22C55E" : score >= 55 ? "#F59E0B" : "#64748B";
+        return BrushHelper.FromHex(hex);
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => throw new NotSupportedException();
+}
+
+public sealed class BoolToLaneOpacityConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        => value is bool isTarget && isTarget ? 1.0 : 0.68;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         => throw new NotSupportedException();
@@ -141,20 +176,7 @@ internal static class BrushHelper
     private static readonly Dictionary<string, Media.SolidColorBrush> Cache = new(StringComparer.OrdinalIgnoreCase);
 
     public static string NormalizeBadgeKey(string? raw)
-    {
-        var text = (raw ?? string.Empty).Trim().ToUpperInvariant();
-        if (text.StartsWith("1V1: ", StringComparison.Ordinal))
-        {
-            return text[5..];
-        }
-
-        if (text.StartsWith("KRABBE: ", StringComparison.Ordinal))
-        {
-            return text[8..];
-        }
-
-        return text;
-    }
+        => (raw ?? string.Empty).Trim().ToUpperInvariant();
 
     public static Media.SolidColorBrush FromHex(string hex)
     {

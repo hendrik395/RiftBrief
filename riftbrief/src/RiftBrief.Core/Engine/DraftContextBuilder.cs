@@ -1,5 +1,6 @@
 using RiftBrief.Core.Config;
 using RiftBrief.Core.DataDragon;
+using RiftBrief.Core.Engine.RolePrediction;
 using RiftBrief.Core.Models;
 
 namespace RiftBrief.Core.Engine;
@@ -10,11 +11,16 @@ public sealed class DraftContextBuilder
 
     private readonly IDataDragonService _dataDragon;
     private readonly ConfigLoader _configLoader;
+    private readonly IRolePredictionEngine? _rolePredictionEngine;
 
-    public DraftContextBuilder(IDataDragonService dataDragon, ConfigLoader configLoader)
+    public DraftContextBuilder(
+        IDataDragonService dataDragon,
+        ConfigLoader configLoader,
+        IRolePredictionEngine? rolePredictionEngine = null)
     {
         _dataDragon = dataDragon;
         _configLoader = configLoader;
+        _rolePredictionEngine = rolePredictionEngine;
     }
 
     public DraftContextPayload Build(
@@ -143,10 +149,69 @@ public sealed class DraftContextBuilder
 
         if (unassignedIndices.Count > 0)
         {
-            AssignHeuristicRoles(entries, unassignedIndices, takenRoles, metaRules);
+            if (!TryAssignPredictedRoles(members, entries))
+            {
+                AssignHeuristicRoles(entries, unassignedIndices, takenRoles, metaRules);
+            }
         }
 
         return entries;
+    }
+
+    private bool TryAssignPredictedRoles(
+        IReadOnlyList<LcuTeamMember> members,
+        List<DraftPlayerEntry> entries)
+    {
+        if (_rolePredictionEngine is null || members.Count != RolePredictionEngine.TeamSize)
+        {
+            return false;
+        }
+
+        try
+        {
+            var candidates = new List<RolePredictionCandidate>(RolePredictionEngine.TeamSize);
+            var pinnedRoles = new HashSet<DraftRole>();
+
+            for (var i = 0; i < members.Count; i++)
+            {
+                var member = members[i];
+                var entry = entries[i];
+                var championId = member.ChampionId > 0 ? member.ChampionId : member.ChampionPickIntent;
+                var hasSmite = member.Spell1Id == 11 ||
+                               member.Spell2Id == 11 ||
+                               entry.Summoners.Any(s => string.Equals(s, "Smite", StringComparison.OrdinalIgnoreCase));
+
+                DraftRole? pinned = null;
+                if (!string.Equals(entry.Role, "UNKNOWN", StringComparison.OrdinalIgnoreCase) &&
+                    DraftRoleExtensions.TryParse(entry.Role, out var parsedRole) &&
+                    pinnedRoles.Add(parsedRole))
+                {
+                    pinned = parsedRole;
+                }
+
+                candidates.Add(new RolePredictionCandidate(
+                    SlotIndex: i,
+                    ChampionId: championId,
+                    HasSmite: hasSmite,
+                    PinnedRole: pinned));
+            }
+
+            var prediction = _rolePredictionEngine.Predict(candidates);
+            for (var i = 0; i < entries.Count; i++)
+            {
+                if (string.Equals(entries[i].Role, "UNKNOWN", StringComparison.OrdinalIgnoreCase))
+                {
+                    entries[i].Role = prediction.GetRoleForSlot(i).ToStandardRoleString();
+                    entries[i].RoleConfidence = "estimated";
+                }
+            }
+
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static void AssignHeuristicRoles(

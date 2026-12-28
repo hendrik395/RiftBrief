@@ -120,11 +120,20 @@ public partial class App : System.Windows.Application
 
         services.AddSingleton<IBriefingCoachClient>(sp =>
         {
-            var http = new HttpClient();
+            var handler = new SocketsHttpHandler
+            {
+                PooledConnectionLifetime = TimeSpan.FromMinutes(10),
+                ConnectTimeout = TimeSpan.FromMilliseconds(1500)
+            };
+            var http = new HttpClient(handler)
+            {
+                Timeout = Timeout.InfiniteTimeSpan
+            };
             return new GeminiCoachClient(
                 http,
                 sp.GetRequiredService<ConfigLoader>(),
-                sp.GetRequiredService<ILogger<GeminiCoachClient>>());
+                sp.GetRequiredService<ILogger<GeminiCoachClient>>(),
+                sp.GetRequiredService<IKnowledgeProvider>());
         });
 
         services.AddSingleton<WindowStateService>();

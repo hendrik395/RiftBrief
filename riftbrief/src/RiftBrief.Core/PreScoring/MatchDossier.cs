@@ -138,6 +138,26 @@ public sealed class JungleMatchupDossier
     [JsonPropertyName("primary_target_reason")]
     public string PrimaryTargetReason { get; set; } = string.Empty;
 
+    /// <summary>"TOP -> BOT" | "BOT -> TOP"</summary>
+    [JsonPropertyName("own_expected_direction")]
+    public string OwnExpectedDirection { get; set; } = "TOP -> BOT";
+
+    /// <summary>"TOP" | "BOT"</summary>
+    [JsonPropertyName("own_end_side")]
+    public string OwnEndSide { get; set; } = "BOT";
+
+    /// <summary>"TOP -> BOT" | "BOT -> TOP" | "FLEX"</summary>
+    [JsonPropertyName("enemy_expected_direction")]
+    public string EnemyExpectedDirection { get; set; } = "TOP -> BOT";
+
+    /// <summary>"TOP" | "BOT" | "FLEX"</summary>
+    [JsonPropertyName("enemy_end_side")]
+    public string EnemyEndSide { get; set; } = "BOT";
+
+    /// <summary>"SAME_SIDE" | "CROSS_MAP" | "FLEX"</summary>
+    [JsonPropertyName("scuttle_pathing_relation")]
+    public string ScuttlePathingRelation { get; set; } = "SAME_SIDE";
+
     [JsonPropertyName("override_note")]
     public string? OverrideNote { get; set; }
 

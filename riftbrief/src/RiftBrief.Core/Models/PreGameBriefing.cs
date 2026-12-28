@@ -2,102 +2,218 @@ using System.Text.Json.Serialization;
 
 namespace RiftBrief.Core.Models;
 
+/// <summary>
+/// Phase 5 Loading-Screen Briefing covering the exact 5 tactical core blocks:
+/// 1. Own Pathing Direction &amp; Start Recommendation
+/// 2. Expected Enemy Pathing &amp; 2:55-Scuttle Timing
+/// 3. Strategic Mode &amp; Reasoning
+/// 4. Lane Matrix (Top / Mid / Bot: Early Priority, Kill/Dive Potential, Biggest Risk)
+/// 5. Pre-Game Checklist (2–3 hard triggers grounded in /knowledge/)
+/// </summary>
 public sealed class PreGameBriefing
 {
-    [JsonPropertyName("game_clock")]
-    public GameClockSection GameClock { get; set; } = new();
+    [JsonPropertyName("own_pathing")]
+    public OwnPathingSection OwnPathing { get; set; } = new();
 
-    [JsonPropertyName("pathing")]
-    public PathingSection Pathing { get; set; } = new();
+    [JsonPropertyName("enemy_pathing")]
+    public EnemyPathingSection EnemyPathing { get; set; } = new();
 
-    [JsonPropertyName("lane_triage")]
-    public List<LaneTriageItem> LaneTriage { get; set; } = [];
+    [JsonPropertyName("strategic_mode")]
+    public StrategicModeSection StrategicMode { get; set; } = new();
 
-    [JsonPropertyName("jungle_matchup")]
-    public JungleMatchupSection JungleMatchup { get; set; } = new();
+    [JsonPropertyName("lane_matrix")]
+    public List<LaneMatrixItem> LaneMatrix { get; set; } = [];
 
-    [JsonPropertyName("red_flag")]
-    public string RedFlag { get; set; } = string.Empty;
+    [JsonPropertyName("pre_game_checklist")]
+    public List<ChecklistTriggerItem> PreGameChecklist { get; set; } = [];
 
-    /// <summary>True, wenn der Spieler nicht auf seiner Main-Rolle spielt (stiller Hinweis).</summary>
+    /// <summary>True when the local player is playing off-role in this match.</summary>
     [JsonIgnore]
     public bool IsOffRole { get; set; }
 
-    /// <summary>Gespielte Rolle in diesem Match (TOP / JUNGLE / MID / BOT / SUPPORT).</summary>
+    /// <summary>Role played in this match (TOP / JUNGLE / MID / BOT / SUPPORT).</summary>
     [JsonIgnore]
     public string MyRole { get; set; } = "JUNGLE";
+
+    /// <summary>True when rendered via deterministic Dossier fallback (Degraded Mode).</summary>
+    [JsonIgnore]
+    public bool IsDegradedMode { get; set; }
 }
 
-public sealed class GameClockSection
+public sealed class OwnPathingSection
 {
-    [JsonPropertyName("tempo_badge")]
-    public string TempoBadge { get; set; } = "AUSGEGLICHEN";
+    /// <summary>"TOP -> BOT" | "BOT -> TOP"</summary>
+    [JsonPropertyName("direction")]
+    public string Direction { get; set; } = "TOP -> BOT";
 
-    [JsonPropertyName("summary")]
-    public string Summary { get; set; } = string.Empty;
+    [JsonPropertyName("start_recommendation")]
+    public string StartRecommendation { get; set; } = string.Empty;
 
-    [JsonPropertyName("our_power_window")]
-    public string OurPowerWindow { get; set; } = string.Empty;
+    /// <summary>"TOP" | "MID" | "BOT"</summary>
+    [JsonPropertyName("target_lane")]
+    public string TargetLane { get; set; } = "BOT";
 
-    [JsonPropertyName("enemy_power_window")]
-    public string EnemyPowerWindow { get; set; } = string.Empty;
+    [JsonPropertyName("rationale")]
+    public string Rationale { get; set; } = string.Empty;
 
-    [JsonPropertyName("objective_priority")]
-    public string ObjectivePriority { get; set; } = string.Empty;
-}
+    [JsonIgnore]
+    public string DirectionDisplay => FormatArrowDirection(Direction);
 
-public sealed class PathingSection
-{
-    [JsonPropertyName("direction_badge")]
-    public string DirectionBadge { get; set; } = "TOP → BOT";
+    [JsonIgnore]
+    public string TargetLaneBadge => string.IsNullOrWhiteSpace(TargetLane)
+        ? "ZIEL: BOT"
+        : $"ZIEL: {TargetLane.Trim().ToUpperInvariant()}";
 
-    [JsonPropertyName("start_camp_recommendation")]
-    public string StartCampRecommendation { get; set; } = string.Empty;
-
-    [JsonPropertyName("why")]
-    public string Why { get; set; } = string.Empty;
-
-    [JsonPropertyName("enemy_direction_badge")]
-    public string EnemyDirectionBadge { get; set; } = "TOP → BOT";
-
-    [JsonPropertyName("enemy_start_and_path")]
-    public string EnemyStartAndPath { get; set; } = string.Empty;
-
-    [JsonPropertyName("enemy_gank_target")]
-    public string EnemyGankTarget { get; set; } = string.Empty;
+    [JsonIgnore]
+    public string MyChampionName { get; set; } = string.Empty;
 
     [JsonIgnore]
     public string MyChampionIcon { get; set; } = string.Empty;
+
+    internal static string FormatArrowDirection(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return "TOP → BOT";
+        }
+
+        return raw.Trim().ToUpperInvariant() switch
+        {
+            "TOP -> BOT" or "TOP->BOT" or "TOP → BOT" => "TOP → BOT",
+            "BOT -> TOP" or "BOT->TOP" or "BOT → TOP" => "BOT → TOP",
+            "FLEX" or "FLEX / INVADE" => "FLEX",
+            _ => raw.Trim().Replace("->", "→", StringComparison.Ordinal)
+        };
+    }
+}
+
+public sealed class EnemyPathingSection
+{
+    [JsonPropertyName("enemy_jungler")]
+    public string EnemyJungler { get; set; } = string.Empty;
+
+    /// <summary>"TOP -> BOT" | "BOT -> TOP" | "FLEX"</summary>
+    [JsonPropertyName("expected_direction")]
+    public string ExpectedDirection { get; set; } = "TOP -> BOT";
+
+    [JsonPropertyName("start_and_clear_pattern")]
+    public string StartAndClearPattern { get; set; } = string.Empty;
+
+    [JsonPropertyName("scuttle_255_timing")]
+    public string Scuttle255Timing { get; set; } = string.Empty;
+
+    /// <summary>"CONTEST" | "PRIO_DEPENDENT" | "AVOID_CROSSMAP" | "CROSS_MAP_FREE"</summary>
+    [JsonPropertyName("scuttle_verdict")]
+    public string ScuttleVerdict { get; set; } = "PRIO_DEPENDENT";
+
+    /// <summary>Own expected 2:55 Scuttle side ("TOP" | "BOT") used for Cross-Map badge rendering.</summary>
+    [JsonIgnore]
+    public string OwnScuttleSide { get; set; } = "BOT";
+
+    [JsonIgnore]
+    public string ExpectedDirectionDisplay => OwnPathingSection.FormatArrowDirection(ExpectedDirection);
+
+    [JsonIgnore]
+    public string ScuttleBadgeLabel => ScuttleVerdict.Trim().ToUpperInvariant() switch
+    {
+        "CROSS_MAP_FREE" => string.Equals(OwnScuttleSide, "TOP", StringComparison.OrdinalIgnoreCase)
+            ? "CROSS-MAP · FREE TOP"
+            : "CROSS-MAP · FREE BOT",
+        "CONTEST" => "2:55 CONTESTEN",
+        "AVOID_CROSSMAP" => "2:55 AVOID/TRADE",
+        _ => "2:55 NUR MIT PRIO"
+    };
 
     [JsonIgnore]
     public string EnemyJunglerIcon { get; set; } = string.Empty;
 }
 
-public sealed class LaneTriageItem
+public sealed class StrategicModeSection
 {
+    /// <summary>"MIRROR_COUNTER_GANK" | "VOLATILE_LANE_SNOWBALL" | "INVADE" | "CROSS_MAP_DRAGON"</summary>
+    [JsonPropertyName("mode")]
+    public string Mode { get; set; } = "VOLATILE_LANE_SNOWBALL";
+
+    [JsonPropertyName("reasoning")]
+    public string Reasoning { get; set; } = string.Empty;
+
+    [JsonPropertyName("power_window_note")]
+    public string PowerWindowNote { get; set; } = string.Empty;
+
+    [JsonIgnore]
+    public string ModeBadgeLabel => Mode.Trim().ToUpperInvariant() switch
+    {
+        "MIRROR_COUNTER_GANK" => "MIRROR / COUNTER-GANK",
+        "VOLATILE_LANE_SNOWBALL" => "VOLATILE-LANE-SNOWBALL",
+        "INVADE" => "INVADE",
+        "CROSS_MAP_DRAGON" => "CROSS-MAP / DRAGON",
+        _ => Mode.Trim().ToUpperInvariant()
+    };
+}
+
+public sealed class LaneMatrixItem
+{
+    /// <summary>"TOP" | "MID" | "BOT"</summary>
     [JsonPropertyName("lane")]
     public string Lane { get; set; } = string.Empty;
 
-    [JsonPropertyName("matchup_verdict")]
-    public string MatchupVerdict { get; set; } = string.Empty;
+    /// <summary>"ALLY_PRIO" | "EVEN" | "ENEMY_PRIO"</summary>
+    [JsonPropertyName("early_priority")]
+    public string EarlyPriority { get; set; } = "EVEN";
 
-    [JsonPropertyName("gank_priority")]
-    public string GankPriority { get; set; } = "MITTEL";
+    [JsonPropertyName("kill_dive_potential")]
+    public string KillDivePotential { get; set; } = string.Empty;
 
-    [JsonPropertyName("lane_pressure")]
-    public string LanePressure { get; set; } = "AUSGEGLICHEN ↔";
-
-    [JsonPropertyName("note")]
-    public string Note { get; set; } = string.Empty;
+    [JsonPropertyName("biggest_risk")]
+    public string BiggestRisk { get; set; } = string.Empty;
 
     [JsonIgnore]
-    public string GankPriorityLabel => GankPriority.Trim().ToUpperInvariant() switch
+    public string EarlyPriorityLabel => EarlyPriority.Trim().ToUpperInvariant() switch
     {
-        "HOCH" => "GANK: HOCH",
-        "MITTEL" => "GANK: MITTEL",
-        "IGNORIEREN" => "WEAKSIDE",
-        _ => GankPriority
+        "ALLY_PRIO" => "◀ WIR",
+        "ENEMY_PRIO" => "GEGNER ▶",
+        _ => "EVEN"
     };
+
+    [JsonIgnore]
+    public bool IsTargetLane { get; set; }
+
+    [JsonIgnore]
+    public int GankabilityScore { get; set; } = 50;
+
+    [JsonIgnore]
+    public string EnemyEscapeMobility { get; set; } = "MEDIUM";
+
+    [JsonIgnore]
+    public string EscapePipsText => (EnemyEscapeMobility ?? string.Empty).Trim().ToUpperInvariant() switch
+    {
+        "HIGH" => "●●●",
+        "LOW" => "●○○",
+        _ => "●●○"
+    };
+
+    [JsonIgnore]
+    public string EscapeMobilityLabel => (EnemyEscapeMobility ?? string.Empty).Trim().ToUpperInvariant() switch
+    {
+        "HIGH" => "Hoch",
+        "LOW" => "Niedrig",
+        _ => "Mittel"
+    };
+
+    [JsonIgnore]
+    public string BiggestRiskDisplay
+    {
+        get
+        {
+            var trimmed = (BiggestRisk ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(trimmed))
+            {
+                return string.Empty;
+            }
+
+            return trimmed.StartsWith('⚠') ? trimmed : $"⚠ {trimmed}";
+        }
+    }
 
     [JsonIgnore]
     public List<string> AllyIcons { get; set; } = [];
@@ -107,42 +223,27 @@ public sealed class LaneTriageItem
 
     [JsonIgnore]
     public string MatchupChampionsLabel { get; set; } = string.Empty;
+
+    [JsonIgnore]
+    public string VolatilityBadge { get; set; } = string.Empty;
 }
 
-public sealed class JungleMatchupSection
+public sealed class ChecklistTriggerItem
 {
-    [JsonPropertyName("enemy_jungler")]
-    public string EnemyJungler { get; set; } = string.Empty;
+    /// <summary>"PLAYBOOK" | "OTP_PROFILE" | "DOSSIER"</summary>
+    [JsonPropertyName("source")]
+    public string Source { get; set; } = "PLAYBOOK";
 
-    [JsonPropertyName("early_duel_verdict")]
-    public string EarlyDuelVerdict { get; set; } = "SKILL-MATCHUP";
-
-    [JsonPropertyName("scuttle_badge")]
-    public string ScuttleBadge { get; set; } = "NUR MIT PRIO";
-
-    [JsonPropertyName("enemy_likely_start")]
-    public string EnemyLikelyStart { get; set; } = string.Empty;
-
-    [JsonPropertyName("scuttle_plan")]
-    public string ScuttlePlan { get; set; } = string.Empty;
-
-    [JsonPropertyName("enemy_plan")]
-    public string EnemyPlan { get; set; } = string.Empty;
-
-    [JsonPropertyName("counterplay")]
-    public string Counterplay { get; set; } = string.Empty;
+    [JsonPropertyName("trigger")]
+    public string Trigger { get; set; } = string.Empty;
 
     [JsonIgnore]
-    public string DuelHeaderBadge => $"1v1: {EarlyDuelVerdict}";
-
-    [JsonIgnore]
-    public string ScuttleHeaderBadge => $"KRABBE: {ScuttleBadge}";
-
-    [JsonIgnore]
-    public string MyChampionIcon { get; set; } = string.Empty;
-
-    [JsonIgnore]
-    public string EnemyJunglerIcon { get; set; } = string.Empty;
+    public string SourceBadgeLabel => Source.Trim().ToUpperInvariant() switch
+    {
+        "OTP_PROFILE" or "OTP" => "OTP",
+        "PLAYBOOK" => "PLAYBOOK",
+        _ => "DOSSIER"
+    };
 }
 
 public sealed class BriefingResult

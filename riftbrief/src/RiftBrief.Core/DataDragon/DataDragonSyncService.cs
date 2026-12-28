@@ -145,7 +145,7 @@ public sealed class DataDragonSyncService : IDataDragonService
                 champMap.Count,
                 summonerMap.Count);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             throw;
         }
@@ -337,7 +337,7 @@ public sealed class DataDragonSyncService : IDataDragonService
             await File.WriteAllBytesAsync(localPath, bytes, ct).ConfigureAwait(false);
             return localPath;
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             throw;
         }
@@ -422,7 +422,7 @@ public sealed class DataDragonSyncService : IDataDragonService
                 }
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             throw;
         }

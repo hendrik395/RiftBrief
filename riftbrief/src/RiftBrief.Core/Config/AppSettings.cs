@@ -9,9 +9,10 @@ public sealed class AppSettings
     public string DefaultSoloRank { get; set; } = "PLATINUM";
     public FeatureFlags Features { get; set; } = new();
 
-    public string? ResolveGeminiApiKey()
+    public string? ResolveGeminiApiKey(Func<string, string?>? getEnvironmentVariable = null)
     {
-        var fromEnv = Environment.GetEnvironmentVariable(GeminiApiKeyEnvVar);
+        var envReader = getEnvironmentVariable ?? Environment.GetEnvironmentVariable;
+        var fromEnv = envReader(GeminiApiKeyEnvVar);
         if (!string.IsNullOrWhiteSpace(fromEnv))
         {
             return fromEnv.Trim();
@@ -23,9 +24,12 @@ public sealed class AppSettings
 
 public sealed class GeminiSettings
 {
-    public string Model { get; set; } = "gemini-2.5-flash";
-    public int TimeoutMs { get; set; } = 15000;
-    public double Temperature { get; set; } = 0.2;
+    public const string DefaultModel = "gemini-3.5-flash-lite";
+    public const int DefaultTimeoutMs = 4500;
+
+    public string Model { get; set; } = DefaultModel;
+    public int TimeoutMs { get; set; } = DefaultTimeoutMs;
+    public double Temperature { get; set; } = 0.1;
     public string? ApiKey { get; set; }
 }
 

@@ -2,8 +2,11 @@ using Microsoft.Extensions.Logging.Abstractions;
 using RiftBrief.Core.Config;
 using RiftBrief.Core.DataDragon;
 using RiftBrief.Core.Engine;
+using RiftBrief.Core.Engine.RolePrediction;
+using RiftBrief.Core.Knowledge;
 using RiftBrief.Core.Mocks;
 using RiftBrief.Core.Models;
+using RiftBrief.Core.PreScoring;
 
 namespace RiftBrief.Core.Tests;
 
@@ -184,12 +187,16 @@ public sealed class DraftContextBuilderTests
     }
 
     [Fact]
-    public async Task MockDraftLoader_LoadsAllMocksAndBuildsFallbackBriefings()
+    public async Task MockDraftLoader_LoadsAllMocks_ScoresDossiers_AndBuildsDegradedFiveBlockBriefings()
     {
         var configLoader = new ConfigLoader();
         var mockLoader = new MockDraftLoader();
         var dataDragon = CreateMockDataDragon();
-        var builder = new DraftContextBuilder(dataDragon, configLoader);
+        var roleEngine = new RolePredictionEngine(MerakiChampionPickRateProvider.CreateEmbeddedDefault());
+        var builder = new DraftContextBuilder(dataDragon, configLoader, roleEngine);
+        var catalog = ChampionProfileCatalog.LoadFromConfigDirectory(configLoader.ConfigDirectory);
+        var knowledgeProvider = new LocalKnowledgeProvider();
+        var preScorer = new MatchPreScorer(catalog, knowledgeProvider: knowledgeProvider);
 
         var files = mockLoader.ListMockFiles();
         Assert.Equal(4, files.Count);
@@ -198,18 +205,20 @@ public sealed class DraftContextBuilderTests
         {
             var (_, snapshot) = await mockLoader.LoadMockAsync(i);
             var context = builder.Build(snapshot);
-            var briefing = FallbackBriefingBuilder.Build(context);
+            var dossier = preScorer.Score(context);
+            var briefing = FallbackBriefingBuilder.BuildFromDossier(dossier, knowledgeProvider.GetSnapshot());
 
-            Assert.NotNull(briefing.GameClock);
-            Assert.False(string.IsNullOrWhiteSpace(briefing.GameClock.OurPowerWindow));
-            Assert.False(string.IsNullOrWhiteSpace(briefing.GameClock.EnemyPowerWindow));
-            Assert.False(string.IsNullOrWhiteSpace(briefing.GameClock.ObjectivePriority));
-            Assert.NotNull(briefing.Pathing);
-            Assert.Equal(3, briefing.LaneTriage.Count);
-            Assert.False(string.IsNullOrWhiteSpace(briefing.JungleMatchup.EnemyJungler));
-            Assert.False(string.IsNullOrWhiteSpace(briefing.JungleMatchup.EnemyLikelyStart));
-            Assert.False(string.IsNullOrWhiteSpace(briefing.JungleMatchup.ScuttlePlan));
-            Assert.False(string.IsNullOrWhiteSpace(briefing.RedFlag));
+            Assert.True(briefing.IsDegradedMode);
+            Assert.False(string.IsNullOrWhiteSpace(briefing.OwnPathing.Direction));
+            Assert.False(string.IsNullOrWhiteSpace(briefing.OwnPathing.StartRecommendation));
+            Assert.False(string.IsNullOrWhiteSpace(briefing.OwnPathing.Rationale));
+            Assert.False(string.IsNullOrWhiteSpace(briefing.EnemyPathing.EnemyJungler));
+            Assert.Contains("2:55", briefing.EnemyPathing.Scuttle255Timing);
+            Assert.False(string.IsNullOrWhiteSpace(briefing.StrategicMode.Mode));
+            Assert.False(string.IsNullOrWhiteSpace(briefing.StrategicMode.Reasoning));
+            Assert.Equal(3, briefing.LaneMatrix.Count);
+            Assert.Equal(["TOP", "MID", "BOT"], briefing.LaneMatrix.Select(l => l.Lane).ToArray());
+            Assert.InRange(briefing.PreGameChecklist.Count, 2, 4);
             Assert.Equal(context.IsOffRole, briefing.IsOffRole);
         }
     }
@@ -221,6 +230,8 @@ public sealed class DraftContextBuilderTests
         var mockLoader = new MockDraftLoader();
         var dataDragon = CreateMockDataDragon();
         var builder = new DraftContextBuilder(dataDragon, configLoader);
+        var catalog = ChampionProfileCatalog.LoadFromConfigDirectory(configLoader.ConfigDirectory);
+        var preScorer = new MatchPreScorer(catalog);
 
         var (_, snapshot) = await mockLoader.LoadMockAsync(4); // Thresh Support off-role
         var payload = builder.Build(snapshot);
@@ -231,11 +242,12 @@ public sealed class DraftContextBuilderTests
         Assert.True(payload.IsOffRole);
         Assert.Null(payload.MyChampionProfile);
 
-        var fallback = FallbackBriefingBuilder.Build(payload);
+        var dossier = preScorer.Score(payload);
+        var fallback = FallbackBriefingBuilder.BuildFromDossier(dossier);
         Assert.True(fallback.IsOffRole);
         Assert.Equal("SUPPORT", fallback.MyRole);
-        Assert.Equal("Zac", fallback.JungleMatchup.EnemyJungler);
-        Assert.Equal(3, fallback.LaneTriage.Count);
+        Assert.Equal("Zac", fallback.EnemyPathing.EnemyJungler);
+        Assert.Equal(3, fallback.LaneMatrix.Count);
     }
 
     [Fact]

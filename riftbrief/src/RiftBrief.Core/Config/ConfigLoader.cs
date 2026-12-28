@@ -27,6 +27,10 @@ public sealed class ConfigLoader
             ? DeserializeFile<AppSettings>(basePath) ?? new AppSettings()
             : new AppSettings();
 
+        // Security invariant: never accept an API key from tracked appsettings.json.
+        // API keys may only originate from gitignored appsettings.local.json or environment variables.
+        settings.Gemini.ApiKey = null;
+
         var localPath = Path.Combine(ConfigDirectory, "appsettings.local.json");
         if (File.Exists(localPath))
         {

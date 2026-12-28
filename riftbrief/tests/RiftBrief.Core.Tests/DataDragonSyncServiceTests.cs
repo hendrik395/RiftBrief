@@ -226,6 +226,28 @@ public sealed class DataDragonSyncServiceTests : IDisposable
         Assert.Equal(1, iconRequests);
     }
 
+    [Fact]
+    public async Task EnsureChampionIconAsync_WhenHttpClientTimesOut_ReturnsNullInsteadOfThrowingTaskCanceled()
+    {
+        var handler = new AsyncStubHttpMessageHandler(async (_, ct) =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(5), ct);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+
+        using var httpClient = new HttpClient(handler)
+        {
+            Timeout = TimeSpan.FromMilliseconds(50)
+        };
+        var service = new DataDragonSyncService(httpClient, NullLogger<DataDragonSyncService>.Instance, _tempCacheDir);
+
+        // Caller token is NOT cancelled; internal HttpClient.Timeout expires -> must degrade to null, never throw.
+        using var callerCts = new CancellationTokenSource();
+        var iconPath = await service.EnsureChampionIconAsync("Volibear", callerCts.Token);
+
+        Assert.Null(iconPath);
+    }
+
     private static HttpResponseMessage JsonResponse(string json)
         => new(HttpStatusCode.OK)
         {
@@ -239,5 +261,15 @@ public sealed class DataDragonSyncServiceTests : IDisposable
             HttpRequestMessage request,
             CancellationToken cancellationToken)
             => Task.FromResult(responder(request));
+    }
+
+    private sealed class AsyncStubHttpMessageHandler(
+        Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responder)
+        : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+            => responder(request, cancellationToken);
     }
 }

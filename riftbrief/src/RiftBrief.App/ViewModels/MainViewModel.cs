@@ -8,9 +8,11 @@ using RiftBrief.Core.Cache;
 using RiftBrief.Core.Config;
 using RiftBrief.Core.DataDragon;
 using RiftBrief.Core.Engine;
+using RiftBrief.Core.Formatting;
 using RiftBrief.Core.Lcu;
 using RiftBrief.Core.Mocks;
 using RiftBrief.Core.Models;
+using RiftBrief.Core.PreScoring;
 
 namespace RiftBrief.App.ViewModels;
 
@@ -21,6 +23,9 @@ public sealed class LiveDraftSlot
     public string IconPath { get; init; } = string.Empty;
     public bool IsLocked { get; init; }
     public bool IsLocalPlayer { get; init; }
+    public bool IsOwnJungler { get; init; }
+    public bool IsEnemyJungler { get; init; }
+    public bool IsTargetLane { get; init; }
     public bool IsHover => !IsLocked && !string.IsNullOrWhiteSpace(ChampionName) && ChampionName != "—";
 }
 
@@ -35,6 +40,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private readonly LiveClientGameWatcher _liveGameWatcher;
     private readonly ChampSelectStateMachine _stateMachine;
     private readonly DraftContextBuilder _contextBuilder;
+    private readonly MatchPreScorer _preScorer;
     private readonly IBriefingCoachClient _coachClient;
     private readonly MockDraftLoader _mockLoader;
     private readonly ICoreDataCache? _coreDataCache;
@@ -52,10 +58,13 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private string _statusText = "Warte auf League Client...";
     private string _patchText = "Patch ...";
     private string _soloRankText = "SoloQ: PLATINUM";
+    private volatile string? _cachedSoloRank;
     private string _latencyText = "—";
     private string _activeSourceLabel = "Standby";
     private string? _bannerMessage;
     private bool _isBannerWarning;
+    private bool _isDegradedMode;
+    private string? _degradedChipText;
     private PreGameBriefing? _briefing;
 
     private IReadOnlyList<LiveDraftSlot> _liveAllySlots = [];
@@ -121,6 +130,26 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         private set => SetProperty(ref _isBannerWarning, value);
     }
 
+    public bool IsDegradedMode
+    {
+        get => _isDegradedMode;
+        private set => SetProperty(ref _isDegradedMode, value);
+    }
+
+    public string? DegradedChipText
+    {
+        get => _degradedChipText;
+        private set
+        {
+            if (SetProperty(ref _degradedChipText, value))
+            {
+                OnPropertyChanged(nameof(HasDegradedChip));
+            }
+        }
+    }
+
+    public bool HasDegradedChip => !string.IsNullOrWhiteSpace(DegradedChipText);
+
     public PreGameBriefing? Briefing
     {
         get => _briefing;
@@ -161,6 +190,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     public bool HasLiveDraft => LiveAllySlots.Count > 0;
 
+    public bool MinimizeToTrayOnClose => _configLoader.LoadAppSettings().Features.MinimizeToTrayOnClose;
+
     public ICommand TestNextMockCommand { get; }
     public ICommand ReloadPatchCommand { get; }
 
@@ -174,6 +205,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         LiveClientGameWatcher liveGameWatcher,
         ChampSelectStateMachine stateMachine,
         DraftContextBuilder contextBuilder,
+        MatchPreScorer preScorer,
         IBriefingCoachClient coachClient,
         MockDraftLoader mockLoader,
         ILogger<MainViewModel> logger,
@@ -188,6 +220,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _liveGameWatcher = liveGameWatcher;
         _stateMachine = stateMachine;
         _contextBuilder = contextBuilder;
+        _preScorer = preScorer;
         _coachClient = coachClient;
         _mockLoader = mockLoader;
         _coreDataCache = coreDataCache;
@@ -314,6 +347,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 StatusPhase = CockpitStatusPhase.Error;
                 StatusText = "Mock-Fehler";
                 BannerMessage = ex.Message;
+                DegradedChipText = "⚠ Mock-Fehler";
+                IsDegradedMode = true;
                 IsBannerWarning = true;
             });
         }
@@ -392,12 +427,14 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                 var allyTasks = snapshot.MyTeam.Select(m => BuildLiveSlotAsync(
                     m,
                     isLocalPlayer: m.CellId == snapshot.LocalPlayerCellId,
+                    isEnemyTeam: false,
                     isLocked: completedCells.Contains(m.CellId) || string.Equals(phase, "FINALIZATION", StringComparison.OrdinalIgnoreCase),
                     iconCts.Token));
 
                 var enemyTasks = snapshot.TheirTeam.Select(m => BuildLiveSlotAsync(
                     m,
                     isLocalPlayer: false,
+                    isEnemyTeam: true,
                     isLocked: completedCells.Contains(m.CellId) || string.Equals(phase, "FINALIZATION", StringComparison.OrdinalIgnoreCase),
                     iconCts.Token));
 
@@ -427,6 +464,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private async Task<LiveDraftSlot> BuildLiveSlotAsync(
         LcuTeamMember member,
         bool isLocalPlayer,
+        bool isEnemyTeam,
         bool isLocked,
         CancellationToken ct)
     {
@@ -445,7 +483,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             ChampionName = champName,
             IconPath = iconPath,
             IsLocked = actuallyLocked,
-            IsLocalPlayer = isLocalPlayer
+            IsLocalPlayer = isLocalPlayer,
+            IsOwnJungler = !isEnemyTeam && role == "JGL",
+            IsEnemyJungler = isEnemyTeam && role == "JGL"
         };
     }
 
@@ -546,6 +586,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                     StatusPhase = CockpitStatusPhase.Error;
                     StatusText = "Loading-Screen-Briefing Fehler";
                     BannerMessage = ex.Message;
+                    DegradedChipText = "⚠ Briefing-Fehler";
+                    IsDegradedMode = true;
                     IsBannerWarning = true;
                 });
             }
@@ -579,6 +621,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
                     StatusPhase = CockpitStatusPhase.Error;
                     StatusText = "Live-Briefing Fehler";
                     BannerMessage = ex.Message;
+                    DegradedChipText = "⚠ Briefing-Fehler";
+                    IsDegradedMode = true;
                     IsBannerWarning = true;
                 });
             }
@@ -595,6 +639,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             StatusPhase = CockpitStatusPhase.Connected;
             StatusText = "Champ Select abgebrochen (Standby)";
             BannerMessage = null;
+            DegradedChipText = null;
+            IsDegradedMode = false;
             IsBannerWarning = false;
         });
     }
@@ -620,22 +666,32 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             StatusText = "Lade Briefing...";
             ActiveSourceLabel = sourceLabel;
             BannerMessage = null;
+            DegradedChipText = null;
+            IsDegradedMode = false;
             IsBannerWarning = false;
         });
 
         var settings = _configLoader.LoadAppSettings();
-        var soloRank = await _rankProvider.TryGetSoloQueueRankAsync(ct).ConfigureAwait(false);
+        var soloRank = await TryResolveSoloRankFastAsync(ct).ConfigureAwait(false);
         var context = _contextBuilder.Build(snapshot, settings, soloRank);
-        var result = await _coachClient.GenerateBriefingAsync(context, fingerprint, ct).ConfigureAwait(false);
+        var dossier = _preScorer.Score(context);
+
+        // Run Gemini Flash synthesis and bounded DataDragon champion icon resolution concurrently.
+        var briefingTask = _coachClient.GenerateBriefingAsync(dossier, fingerprint, ct);
+        var iconsTask = ResolveMatchIconsAsync(context, ct);
+        await Task.WhenAll(briefingTask, iconsTask).ConfigureAwait(false);
+
+        var result = await briefingTask.ConfigureAwait(false);
+        var iconMap = await iconsTask.ConfigureAwait(false);
 
         ct.ThrowIfCancellationRequested();
 
-        // Download & attach DataDragon square icons for all 10 champions in parallel.
-        var iconMap = await ResolveMatchIconsAsync(context, ct).ConfigureAwait(false);
-        EnrichBriefingWithIcons(result.Briefing, context, iconMap);
+        EnrichBriefingWithIcons(result.Briefing, dossier, iconMap);
+        UiLabelFormatter.FormatBriefing(result.Briefing);
 
-        var liveAllies = BuildSlotsFromContext(context.Allies, iconMap);
-        var liveEnemies = BuildSlotsFromContext(context.Enemies, iconMap);
+        var targetLane = result.Briefing.OwnPathing.TargetLane;
+        var liveAllies = BuildSlotsFromContext(context.Allies, iconMap, isEnemyTeam: false, targetLane);
+        var liveEnemies = BuildSlotsFromContext(context.Enemies, iconMap, isEnemyTeam: true, targetLane);
 
         ct.ThrowIfCancellationRequested();
 
@@ -643,34 +699,69 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             Briefing = result.Briefing;
             LiveDraftPhaseLabel = sourceLabel.StartsWith("Mock", StringComparison.OrdinalIgnoreCase)
-                ? "MOCK-DRAFT · 5v5"
-                : "LIVE-MATCH · BESTÄTIGTE ROLLEN";
+                ? "MOCK · 5v5"
+                : "LIVE · 5v5";
             LiveAllySlots = liveAllies;
             LiveEnemySlots = liveEnemies;
 
             StatusPhase = CockpitStatusPhase.Ready;
-            SoloRankText = $"SoloQ: {context.MyElo}";
-            StatusText = result.IsOfflineFallback ? "Bereit (Offline-Fallback)" : "Bereit";
-            LatencyText = result.IsOfflineFallback
-                ? $"Fallback ({result.LatencyMs} ms)"
-                : $"{result.LatencyMs} ms";
-            ActiveSourceLabel = context.IsOffRole
-                ? $"{sourceLabel} · {result.MyChampion} · {context.MyRole} (Off-Role)"
+            SoloRankText = $"SoloQ: {dossier.MyElo}";
+            StatusText = result.IsOfflineFallback ? "Bereit (Rohdaten)" : "Bereit";
+            LatencyText = $"{result.LatencyMs} ms";
+            ActiveSourceLabel = dossier.IsOffRole
+                ? $"{sourceLabel} · {result.MyChampion} · {dossier.MyRole} (Off-Role)"
                 : $"{sourceLabel} · {result.MyChampion}";
 
             if (result.IsOfflineFallback)
             {
-                BannerMessage = $"Offline-Fallback: {result.FallbackReason}";
+                BannerMessage = $"Degraded Mode (Dossier-Rohdaten): {result.FallbackReason}";
+                DegradedChipText = UiLabelFormatter.FormatDegradedChip(result.FallbackReason);
+                IsDegradedMode = true;
                 IsBannerWarning = true;
             }
             else
             {
                 BannerMessage = null;
+                DegradedChipText = null;
+                IsDegradedMode = false;
                 IsBannerWarning = false;
             }
 
             BriefingUpdated?.Invoke();
         });
+    }
+
+    private async Task<string?> TryResolveSoloRankFastAsync(CancellationToken ct)
+    {
+        var cached = _cachedSoloRank;
+        if (!string.IsNullOrWhiteSpace(cached))
+        {
+            // Return cached rank in 0 ms and refresh non-blockingly in the background.
+            _ = RefreshSoloRankAsync();
+            return cached;
+        }
+
+        using var timeoutCts = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
+        try
+        {
+            var rank = await _rankProvider.TryGetSoloQueueRankAsync(linkedCts.Token).ConfigureAwait(false);
+            if (!string.IsNullOrWhiteSpace(rank))
+            {
+                _cachedSoloRank = rank.Trim();
+                return _cachedSoloRank;
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Fast SoloQ rank lookup timed out or failed; falling back to DefaultSoloRank.");
+        }
+
+        return _cachedSoloRank;
     }
 
     private async Task<Dictionary<string, string>> ResolveMatchIconsAsync(DraftContextPayload context, CancellationToken ct)
@@ -682,10 +773,25 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
+        using var iconBudgetCts = new CancellationTokenSource(TimeSpan.FromMilliseconds(1200));
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, iconBudgetCts.Token);
+        var iconToken = linkedCts.Token;
+
         var pairs = await Task.WhenAll(names.Select(async name =>
         {
-            var path = await _dataDragon.EnsureChampionIconAsync(name, ct).ConfigureAwait(false);
-            return (name, path ?? string.Empty);
+            try
+            {
+                var path = await _dataDragon.EnsureChampionIconAsync(name, iconToken).ConfigureAwait(false);
+                return (name, path ?? string.Empty);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch
+            {
+                return (name, string.Empty);
+            }
         })).ConfigureAwait(false);
 
         var dict = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -699,49 +805,74 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
     private static void EnrichBriefingWithIcons(
         PreGameBriefing briefing,
-        DraftContextPayload context,
+        MatchDossier dossier,
         IReadOnlyDictionary<string, string> iconMap)
     {
         string GetIcon(string champ) =>
             !string.IsNullOrWhiteSpace(champ) && iconMap.TryGetValue(champ, out var p) ? p : string.Empty;
 
-        foreach (var item in briefing.LaneTriage)
+        foreach (var item in briefing.LaneMatrix)
         {
-            var lane = item.Lane.Trim().ToUpperInvariant();
-            var laneRoles = lane == "BOT" ? new[] { "BOT", "SUPPORT" } : new[] { lane };
+            var laneKey = item.Lane.Trim().ToUpperInvariant();
+            if (dossier.Lanes.TryGetValue(laneKey, out var dossierLane))
+            {
+                item.AllyIcons = dossierLane.AllyChampions
+                    .Select(GetIcon)
+                    .Where(p => !string.IsNullOrEmpty(p))
+                    .ToList();
+                item.EnemyIcons = dossierLane.EnemyChampions
+                    .Select(GetIcon)
+                    .Where(p => !string.IsNullOrEmpty(p))
+                    .ToList();
 
-            var allies = context.Allies.Where(a => laneRoles.Contains(a.Role, StringComparer.OrdinalIgnoreCase)).ToList();
-            var enemies = context.Enemies.Where(e => laneRoles.Contains(e.Role, StringComparer.OrdinalIgnoreCase)).ToList();
+                if (string.IsNullOrWhiteSpace(item.MatchupChampionsLabel))
+                {
+                    item.MatchupChampionsLabel = $"{string.Join(" / ", dossierLane.AllyChampions)} vs {string.Join(" / ", dossierLane.EnemyChampions)}".Trim();
+                }
 
-            item.AllyIcons = allies.Select(a => GetIcon(a.Champion)).Where(p => !string.IsNullOrEmpty(p)).ToList();
-            item.EnemyIcons = enemies.Select(e => GetIcon(e.Champion)).Where(p => !string.IsNullOrEmpty(p)).ToList();
-
-            var allyNames = string.Join(" / ", allies.Select(a => a.Champion));
-            var enemyNames = string.Join(" / ", enemies.Select(e => e.Champion));
-            item.MatchupChampionsLabel = $"{allyNames} vs {enemyNames}".Trim();
+                if (string.IsNullOrWhiteSpace(item.VolatilityBadge))
+                {
+                    item.VolatilityBadge = $"GANK {dossierLane.GankabilityScore} · VOL {dossierLane.Volatility}";
+                }
+            }
         }
 
-        var enemyJglIcon = GetIcon(briefing.JungleMatchup.EnemyJungler);
-        var myJglIcon = GetIcon(context.MyChampion);
-        briefing.Pathing.MyChampionIcon = myJglIcon;
-        briefing.Pathing.EnemyJunglerIcon = enemyJglIcon;
-        briefing.JungleMatchup.MyChampionIcon = myJglIcon;
-        briefing.JungleMatchup.EnemyJunglerIcon = enemyJglIcon;
+        briefing.OwnPathing.MyChampionName = dossier.MyChampion;
+        briefing.OwnPathing.MyChampionIcon = GetIcon(dossier.MyChampion);
+        briefing.EnemyPathing.EnemyJunglerIcon = GetIcon(briefing.EnemyPathing.EnemyJungler);
     }
 
     private static IReadOnlyList<LiveDraftSlot> BuildSlotsFromContext(
         IReadOnlyList<DraftPlayerEntry> entries,
-        IReadOnlyDictionary<string, string> iconMap)
+        IReadOnlyDictionary<string, string> iconMap,
+        bool isEnemyTeam,
+        string? targetLane)
     {
+        var normalizedTarget = (targetLane ?? string.Empty).Trim().ToUpperInvariant();
         return entries
             .OrderBy(e => RoleSortOrder(e.Role))
-            .Select(e => new LiveDraftSlot
+            .Select(e =>
             {
-                Role = NormalizeShortRole(e.Role),
-                ChampionName = e.Champion,
-                IconPath = iconMap.TryGetValue(e.Champion, out var p) ? p : string.Empty,
-                IsLocked = true,
-                IsLocalPlayer = e.IsLocalPlayer
+                var shortRole = NormalizeShortRole(e.Role);
+                var isTarget = normalizedTarget switch
+                {
+                    "TOP" => shortRole == "TOP",
+                    "MID" => shortRole == "MID",
+                    "BOT" => shortRole is "BOT" or "SUP",
+                    _ => false
+                };
+
+                return new LiveDraftSlot
+                {
+                    Role = shortRole,
+                    ChampionName = e.Champion,
+                    IconPath = iconMap.TryGetValue(e.Champion, out var p) ? p : string.Empty,
+                    IsLocked = true,
+                    IsLocalPlayer = e.IsLocalPlayer,
+                    IsOwnJungler = !isEnemyTeam && shortRole == "JGL",
+                    IsEnemyJungler = isEnemyTeam && shortRole == "JGL",
+                    IsTargetLane = isTarget
+                };
             }).ToList();
     }
 
@@ -763,7 +894,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             var rank = await _rankProvider.TryGetSoloQueueRankAsync(ct).ConfigureAwait(false);
             if (!string.IsNullOrWhiteSpace(rank))
             {
-                RunOnUi(() => SoloRankText = $"SoloQ: {rank}");
+                var trimmed = rank.Trim();
+                _cachedSoloRank = trimmed;
+                RunOnUi(() => SoloRankText = $"SoloQ: {trimmed}");
             }
         }
         catch (OperationCanceledException)

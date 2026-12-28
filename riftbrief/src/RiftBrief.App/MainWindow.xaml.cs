@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Interop;
 using RiftBrief.App.Services;
 using RiftBrief.App.ViewModels;
-using RiftBrief.Core.Config;
 
 namespace RiftBrief.App;
 
@@ -14,7 +13,6 @@ public partial class MainWindow : Window
 
     private readonly MainViewModel _viewModel;
     private readonly WindowStateService _windowStateService;
-    private readonly ConfigLoader _configLoader;
 
     public bool AllowClose { get; set; }
 
@@ -23,14 +21,12 @@ public partial class MainWindow : Window
 
     public MainWindow(
         MainViewModel viewModel,
-        WindowStateService windowStateService,
-        ConfigLoader configLoader)
+        WindowStateService windowStateService)
     {
         InitializeComponent();
 
         _viewModel = viewModel;
         _windowStateService = windowStateService;
-        _configLoader = configLoader;
 
         DataContext = _viewModel;
         _windowStateService.Restore(this);
@@ -77,15 +73,11 @@ public partial class MainWindow : Window
     {
         _windowStateService.Save(this);
 
-        if (!AllowClose)
+        if (!AllowClose && _viewModel.MinimizeToTrayOnClose)
         {
-            var settings = _configLoader.LoadAppSettings();
-            if (settings.Features.MinimizeToTrayOnClose)
-            {
-                e.Cancel = true;
-                Hide();
-                return;
-            }
+            e.Cancel = true;
+            Hide();
+            return;
         }
 
         _viewModel.BriefingUpdated -= OnBriefingUpdated;
